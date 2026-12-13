@@ -8,13 +8,13 @@ import logo from '../assets/brand/logo.png';
 import mark from '../assets/brand/icon.png';
 import burger from '../icons/burger.svg?raw';
 import close from '../icons/close.svg?raw';
-import { menu, paths, switchPath, text, other, type Lang, type PageKey } from '../lib/site';
+import { menu, paths, switchPath, text, other, showEnglish, type Lang, type PageKey } from '../lib/site';
 
 interface Props { lang: Lang; page: PageKey }
 const { lang, page } = Astro.props;
 const t = text[lang].nav as Record<string, string>;
 const items = menu[lang].map((k) => ({ key: k, href: paths[k][lang]!, label: t[k] }));
-const sw = { href: switchPath(page, lang), label: t.switch, title: t.switchLabel, lang: other(lang) };
+const sw = lang === 'en' || showEnglish ? { href: switchPath(page, lang), label: t.switch, title: t.switchLabel, lang: other(lang) } : null;
 const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest } : null;
 ---
 <header class="hdr">
@@ -27,7 +27,7 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
       <ul>
         {items.map((i) => <li><a href={i.href} aria-current={i.key === page ? 'page' : undefined}>{i.label}</a></li>)}
       </ul>
-      <a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a>
+      {sw && <a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a>}
     </nav>
     <details class="mob burger">
       <summary aria-label={t.menu}><span class="open"><Fragment set:html={burger} /></span><span class="shut"><Fragment set:html={close} /></span></summary>
@@ -37,7 +37,7 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
           {items.map((i) => <li><a href={i.href} aria-current={i.key === page ? 'page' : undefined}>{i.label}</a></li>)}
         </ul>
         {manifest && <a class="mpill" href={manifest.href} aria-current={page === 'manifest' ? 'page' : undefined}>{manifest.label}</a>}
-        <a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a>
+        {sw && <a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a>}
       </nav>
     </details>
   </div>

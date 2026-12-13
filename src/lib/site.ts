@@ -22,6 +22,11 @@ export const menu: Record<Lang, PageKey[]> = {
   en: ['home', 'how', 'faq', 'team'],
 };
 
+// The Hebrew pages show no switch to English until the English text is
+// reviewed. The English pages stay at their paths and keep their switch to
+// Hebrew. Set to true to show the switch on the Hebrew pages.
+export const showEnglish = false;
+
 export const other = (lang: Lang): Lang => (lang === 'he' ? 'en' : 'he');
 
 // The link of the language switch: the same page in the other language,

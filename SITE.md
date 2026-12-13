@@ -26,6 +26,9 @@ The site has the same pages, design and text as the Wix site it replaces.
 - Hebrew is right to left; English is left to right, in the same design.
 - The header has a switch between the two languages. On a page with no
   English version (the manifest), the switch goes to the English home.
+  For now the Hebrew pages hide the switch, until the English text is
+  reviewed (`showEnglish` in `src/lib/site.ts`). The English pages are at
+  their paths and keep their switch to Hebrew.
 - The English menu has no manifest.
 - A phone gets the phone layout: a menu button opens the menu.
 
