@@ -1,1 +1,8 @@
 .worktrees/
+node_modules/
+dist/
+.astro/
+tests/wix-reference/
+test-results/
+playwright-report/
+tests/screens-diff/

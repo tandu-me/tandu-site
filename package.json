@@ -1,0 +1,20 @@
+{
+  "name": "tandu-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 19404",
+    "build": "astro build",
+    "preview": "astro preview --port 19404",
+    "gate": "node tests/gate.mjs",
+    "screens:update": "node tests/gate.mjs --screens-only --update",
+    "wix:capture": "node tests/capture-wix.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "html-validate": "11.29.0"
+  }
+}
