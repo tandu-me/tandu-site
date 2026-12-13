@@ -1,0 +1,160 @@
+---
+// The home hero animation: the matchmaker chat of the Wix HTML embed
+// (src/assets/anim/), as a component. The Wix embed ran its timeline in a
+// script; here the same timeline is CSS keyframes on a 9.25 s loop, so the
+// install script stays the only script of the site:
+//   typing dots on at 1.00 s, off and message 1 at 1.90 s, message 2 at
+//   2.65 s, typing dots on at 3.15 s, off and message 3 at 4.25 s,
+//   message 4 at 5.05 s, hold, and all fade out at the end of the loop.
+// With reduced motion the thread stands still in its final state.
+import { Image, getImage } from 'astro:assets';
+import rona from '../assets/anim/rona.webp';
+import chatBg from '../assets/anim/chat-bg.webp';
+import { text, type Lang } from '../lib/site';
+
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls } = Astro.props;
+const t = text[lang].chat;
+const bg = await getImage({ src: chatBg, format: 'webp' });
+---
+<div class:list={['hero-chat', cls]} role="img" aria-label={t.label}>
+  <div class="stage" aria-hidden="true">
+    <div class="glow"></div>
+    <div class="phone" style={`--bg-img: url(${bg.src})`}>
+      <div class="island"><span></span></div>
+      <div class="header">
+        <div class="face"><Image src={rona} alt="" width={50} height={50} densities={[1, 2]} /></div>
+        <div class="who">
+          <b>{t.name}</b>
+          <i><span>{t.role}</span><span class="dot"></span><span class="status"><span class="listening">{t.listening}</span><span class="typing-word">{t.typing}</span></span></i>
+        </div>
+      </div>
+      <div class="thread">
+        {t.rows.map((r, i) => (
+          <div class={`row from-${r.from} r${i}`}>
+            <div class="bubble">{r.text}</div>
+            {r.from === 'her' && <div class={`typing t${i}`}><span></span><span></span><span></span></div>}
+          </div>
+        ))}
+      </div>
+      <div class="fade"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hero-chat {
+    --bg: #12141f; --bubble-own: #2b3350; --bubble-other: #6d767e;
+    --text-bright: #fff; --text-dim: #b9c0cb; --signal: #e4a45c;
+    --glass: rgba(18, 20, 31, 0.75);
+    position: relative; overflow: hidden;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 12px 12px 0;
+    font-family: var(--body);
+  }
+  .stage { position: relative; width: 100%; max-width: 360px; }
+  .glow {
+    position: absolute; left: 50%; top: 8%;
+    width: 420px; height: 420px; transform: translateX(-50%);
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(228, 164, 92, 0.14), rgba(228, 164, 92, 0) 70%);
+    filter: blur(34px);
+    animation: drift 9s ease-in-out infinite;
+  }
+  .phone {
+    position: relative;
+    border: 9px solid #1e1e24; border-bottom: none;
+    border-radius: 46px 46px 0 0;
+    background: var(--bg) var(--bg-img) center top / cover no-repeat;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .island { height: 34px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .island span { width: 92px; height: 24px; border-radius: 14px; background: #000; }
+  .header {
+    flex: none; display: flex; align-items: center; gap: 10px;
+    padding: 4px 14px 11px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  }
+  .face { position: relative; width: 50px; height: 50px; flex: none; }
+  .face img { width: 50px; height: 50px; object-fit: contain; }
+  .face::after {
+    content: ''; position: absolute; bottom: 0; inset-inline-end: 0;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--signal); border: 2.5px solid var(--bg);
+  }
+  .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .who b { font: 500 16.5px/20px var(--display); color: var(--text-bright); }
+  .who i { font-style: normal; font-size: 12.5px; line-height: 16px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+  .who i .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+  .status { display: grid; }
+  .status > span { grid-area: 1 / 1; }
+  .thread { padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 13px; }
+  .row { display: flex; width: 100%; position: relative; }
+  .from-her { justify-content: flex-start; }
+  .from-me { justify-content: flex-end; }
+  .bubble {
+    max-width: 80%; color: var(--text-bright);
+    font-size: 16px; line-height: 24px;
+    opacity: 0; transform: translateY(12px);
+    animation: 9.25s ease-in-out infinite;
+  }
+  /* The near-square corner sits on the speaker's side, at the bottom. */
+  .from-her .bubble {
+    background: var(--bubble-other); padding: 8px 15px;
+    border-radius: 14px; border-end-start-radius: 1px;
+    box-shadow: 1px 1px 7px rgba(240, 196, 138, 0.2);
+  }
+  .from-me .bubble {
+    background: var(--bubble-own); padding: 11px 15px;
+    border-radius: 16px; border-end-end-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  }
+  .typing {
+    position: absolute; top: 0; inset-inline-start: 0;
+    display: flex; align-items: center; gap: 3px;
+    height: 34px; padding: 0 11px;
+    background: var(--bubble-other);
+    border-radius: 14px; border-end-start-radius: 1px;
+    opacity: 0; pointer-events: none;
+    animation: 9.25s linear infinite;
+  }
+  .typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--text); animation: wave 1.2s ease-in-out infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  .fade { height: 34px; flex: none; background: linear-gradient(to bottom, rgba(18, 20, 31, 0), var(--bg)); }
+
+  .r0 .bubble { animation-name: show0; }
+  .r1 .bubble { animation-name: show1; }
+  .r2 .bubble { animation-name: show2; }
+  .r3 .bubble { animation-name: show3; }
+  .t0 { animation-name: dots0; }
+  .t2 { animation-name: dots2; }
+  .typing-word { animation: word 9.25s step-end infinite; opacity: 0; }
+  .listening { animation: listen 9.25s step-end infinite; }
+
+  /* Percent of the 9.25 s loop: show at s, in by s + 0.38 s, out over the
+     last 0.38 s (95.892% to 100%). */
+  @keyframes show0 { 0%, 20.541% { opacity: 0; transform: translateY(12px); } 24.649%, 95.892% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(12px); } }
+  @keyframes show1 { 0%, 28.649% { opacity: 0; transform: translateY(12px); } 32.757%, 95.892% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(12px); } }
+  @keyframes show2 { 0%, 45.946% { opacity: 0; transform: translateY(12px); } 50.054%, 95.892% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(12px); } }
+  @keyframes show3 { 0%, 54.595% { opacity: 0; transform: translateY(12px); } 58.703%, 95.892% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(12px); } }
+  /* Typing dots fade in and out in 0.25 s. */
+  @keyframes dots0 { 0%, 10.811% { opacity: 0; } 13.514%, 20.541% { opacity: 1; } 23.243%, 100% { opacity: 0; } }
+  @keyframes dots2 { 0%, 34.054% { opacity: 0; } 36.757%, 45.946% { opacity: 1; } 48.649%, 100% { opacity: 0; } }
+  /* The status word: "typing" while the dots show, else "listening". */
+  @keyframes word { 0% { opacity: 0; } 10.811% { opacity: 1; } 20.541% { opacity: 0; } 34.054% { opacity: 1; } 45.946% { opacity: 0; } }
+  @keyframes listen { 0% { opacity: 1; } 10.811% { opacity: 0; } 20.541% { opacity: 1; } 34.054% { opacity: 0; } 45.946% { opacity: 1; } }
+  @keyframes drift { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-14px); } }
+  @keyframes wave { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  @media (max-width: 420px) { .phone { border-radius: 40px 40px 0 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .glow, .typing span, .bubble, .typing, .typing-word, .listening { animation: none; }
+    .bubble { opacity: 1; transform: none; }
+    .typing, .typing-word { opacity: 0; }
+    .listening { opacity: 1; }
+  }
+</style>

@@ -1,0 +1,135 @@
+---
+// The home page, in either language.
+import { Image } from 'astro:assets';
+import HeroChat from './HeroChat.astro';
+import StoreBadges from './StoreBadges.astro';
+import shot1 from '../assets/home/shot-01.png';
+import shot2 from '../assets/home/shot-02.png';
+import shot3 from '../assets/home/shot-03.png';
+import { installHref, text, type Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text[lang].home;
+const shots = [shot1, shot2, shot3];
+---
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="intro">
+      <h1>{t.title}</h1>
+      <p class="lead">{t.intro}</p>
+    </div>
+    <HeroChat lang={lang} class="chat" />
+    <div class="get">
+      <p class="dl">{t.download}</p>
+      <StoreBadges lang={lang} class="hero-badges" />
+    </div>
+  </div>
+</section>
+
+<section class="change">
+  <div class="wrap change-in">
+    <h2>{t.changeTitle}</h2>
+    <div class="cols">
+      {t.points.map((p, i) => (
+        <div class={`col c${i}`}>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+          <Image src={shots[i]} alt={p.alt} widths={[231, 462, 681, 894]} sizes="(min-width: 1024px) 231px, calc(227 * 100vw / 390)" />
+        </div>
+      ))}
+    </div>
+    <a class="cta" href={installHref(lang)}>{t.cta}</a>
+  </div>
+</section>
+
+<section class="cream">
+  <div class="wrap"><h2>{t.creamTitle}</h2></div>
+</section>
+
+<section class="closing" id="install">
+  <div class="wrap closing-in">
+    <h2>{t.closingTitle}</h2>
+    <p>{t.closingText}</p>
+    <StoreBadges lang={lang} class="closing-badges" />
+  </div>
+</section>
+
+<style>
+  /* Hero. Phone and tablet: one centered column. */
+  .hero { background: var(--hero); }
+  .hero-in { display: flex; flex-direction: column; align-items: center; padding: f(31) u(24) f(69); text-align: center; }
+  h1 { font-size: f(49.92); line-height: 1; }
+  .lead { margin-top: f(24); font-size: f(25.3); line-height: 1.35; }
+  .hero-in :global(.chat) { width: u(342); height: f(630); margin-top: f(-35); }
+  .dl { margin-top: f(100); font-size: f(18); line-height: 1.35; }
+  .get { display: flex; flex-direction: column; align-items: center; width: 100vw; }
+  .get :global(.hero-badges) {
+    margin-top: f(9); padding-inline: u(24) u(12);
+    --apple-w: u(154); --apple-h: u(51); --play-w: u(192); --play-h: u(59); --gap: u(8);
+  }
+
+  /* The change: three points, each with a phone. */
+  .change-in { display: flex; flex-direction: column; align-items: center; padding: f(52) u(24) f(36); text-align: center; }
+  .change h2 { font-size: f(33.28); line-height: 1; }
+  .cols { display: flex; flex-direction: column; align-items: center; }
+  .col { display: flex; flex-direction: column; align-items: center; }
+  .c0 { margin-top: f(18); }
+  .c1 { margin-top: f(25); }
+  .c2 { margin-top: f(34); }
+  .col h3 { color: var(--orange); font-size: f(18); line-height: 1.1; }
+  .col p { margin-top: f(12); font-size: f(16); line-height: 1.35; }
+  .col img { margin-top: f(32); width: u(227); height: auto; }
+  .change .cta { margin-top: f(49); }
+
+  .cream { background: var(--cream); color: var(--ink); }
+  .cream h2 { display: flex; align-items: center; justify-content: center; min-height: f(172); padding: 0 u(24); font-size: f(28); line-height: 1.1; text-align: center; }
+
+  .closing-in { display: flex; flex-direction: column; align-items: center; height: f(271); padding: f(41) u(24) 0; text-align: center; }
+  .closing h2 { font-size: f(28); line-height: 1; }
+  .closing p { position: absolute; top: f(111); inset-inline: u(24); font-size: f(18); line-height: 1.35; }
+  .closing-in :global(.closing-badges) {
+    position: absolute; top: f(167); left: 0; right: 0; justify-content: center;
+    padding-inline: u(24) u(12);
+    --apple-w: u(156); --apple-h: u(52); --play-w: u(190); --play-h: u(58); --gap: u(8);
+  }
+
+  /* Desktop: the 1280 px Wix layout. */
+  @media (min-width: 1024px) {
+    .hero-in { display: block; height: 585px; padding: 0; text-align: start; }
+    .intro, .get { position: absolute; inset-inline-start: 26px; width: 644px; }
+    .intro { top: 107px; }
+    .get { inset-inline-start: 28px; width: 640px; }
+    h1 { font-size: 72px; }
+    .lead { margin-top: 15px; font-size: 28.33px; line-height: 38.25px; }
+    .hero-in :global(.chat) { position: absolute; inset-inline-end: 78px; bottom: 0; width: 493px; height: 577px; margin: 0; }
+    .get { top: 418px; align-items: flex-start; }
+    .dl { margin-top: 0; font-size: 20px; line-height: 27px; }
+    .get :global(.hero-badges) {
+      margin-top: 15px; padding: 0;
+      --apple-w: 188px; --apple-h: 61px; --play-w: 220px; --play-h: 67px; --gap: 16px;
+    }
+
+    .change-in { display: block; height: 978px; padding: 52px 0 0; }
+    .change h2 { font-size: 48px; }
+    /* The three points keep one visual order in both languages: the first
+       point on the left. */
+    .cols { position: absolute; top: 150px; left: 27px; flex-direction: row; gap: 27.5px; align-items: flex-start; }
+    :global([dir='rtl']) .cols { flex-direction: row-reverse; }
+    .col { position: relative; width: 383px; height: 604px; margin: 0; }
+    .col h3 { font-size: 20px; line-height: 22px; }
+    .col p { margin-top: 16px; width: 303px; font-size: 16px; line-height: 21.6px; }
+    .col img { position: absolute; top: 121px; width: 231px; margin: 0; }
+    .change .cta { position: absolute; top: 854px; left: 0; right: 0; margin: 0 auto; }
+
+    .cream h2 { min-height: 252px; max-width: 896px; margin: 0 auto; padding: 0; font-size: 52.6px; line-height: 57.9px; }
+
+    .closing-in { height: 366px; padding-top: 81px; }
+    .closing h2 { font-size: 48px; }
+    .closing p { top: 145px; inset-inline: 0; font-size: 20px; line-height: 27px; }
+    .closing-in :global(.closing-badges) {
+      top: 218px; padding: 0;
+      --apple-w: 183px; --apple-h: 61px; --play-w: 220px; --play-h: 67px; --gap: 21px;
+    }
+  }
+</style>
