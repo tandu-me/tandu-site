@@ -1,0 +1,56 @@
+---
+// The manifest page (Hebrew only): manifest.md on the Wix background.
+// As on Wix, lines that follow each other in the Markdown stay on their own
+// lines, and a blank line leaves one empty line.
+import { getImage } from 'astro:assets';
+import bgSrc from '../assets/manifest/manifesto-bg.jpg';
+import { installHref, text } from '../lib/site';
+
+const t = text.he.manifest;
+const files = import.meta.glob<{ compiledContent: () => string | Promise<string> }>('../text/he/manifest.md', { eager: true });
+const html = (await files['../text/he/manifest.md'].compiledContent()).replace(/<br>\n/g, '<br>');
+const bg = await getImage({ src: bgSrc, format: 'webp', quality: 80 });
+---
+<section class="manifest" style={`--bg: url(${bg.src})`}>
+  <div class="wrap manifest-in">
+    <h1>{t.title}</h1>
+    <div class="md" set:html={html} />
+    <a class="cta" href={installHref('he')}>{t.cta}</a>
+  </div>
+</section>
+
+<style>
+  /* Wix shows the image with cover over the whole long section. */
+  .manifest { background: var(--navy) var(--bg) center / cover no-repeat; }
+  .manifest-in { --l: f(23); padding: f(43) u(24) f(77); text-align: center; }
+  h1 { font-size: f(43.91); line-height: 1; }
+  /* Wix uses line-height normal: a line with an emoji grows a little. */
+  .md { font-size: f(18); line-height: normal; }
+  .md :global(p), .md :global(h2), .md :global(h3) { margin-top: var(--l); white-space: pre-line; font-family: var(--body); }
+  .md :global(h2) { margin-top: calc(2 * var(--l)); font-size: f(28); line-height: f(37); }
+  .md :global(h3) { font-size: inherit; }
+  .md :global(h3:has(+ h3)) { margin-top: calc(2 * var(--l)); }
+  .md :global(h2:first-child) { margin-top: f(40); }
+  /* Markers in manifest.md: .gap is one more empty line (Wix has two
+     there); .tight gives the next heading one empty line, not two. */
+  .md :global(.gap) { height: var(--l); }
+  .md :global(.tight + h2) { margin-top: var(--l); }
+  .md :global(a) { color: var(--orange); }
+  .cta { width: u(207); margin-top: f(85); font: 400 f(16)/1.35 var(--body); }
+
+  /* Tablet: Wix scales the text but keeps the section titles at 28 px, and
+     an empty line (line-height normal) rounds to 42 px. */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .manifest-in { --l: 42px; }
+    .md :global(h2) { font-size: 28px; line-height: 41px; }
+    .md :global(h2:first-child) { margin-top: calc(f(40) + 2px); }
+  }
+  @media (min-width: 1024px) {
+    .manifest-in { --l: 26px; padding: 79px 96px 107px 127px; text-align: start; }
+    h1 { font-size: 72px; text-align: center; }
+    .md { font-size: 20px; }
+    .md :global(h2) { font-size: 28px; line-height: 37px; }
+    .md :global(h2:first-child) { margin-top: 24px; }
+    .cta { width: 268px; height: 46px; margin-top: 26px; font-size: 16px; }
+  }
+</style>
