@@ -47,7 +47,7 @@ const og = await getImage({ src: ogImage, format: 'png' });
 <meta name="twitter:title" content={meta.title}>
 <meta name="twitter:description" content={meta.description}>
 <meta name="twitter:image" content={site + og.src}>
-{lang === 'he' && <meta name="google-site-verification" content="V90c2mpDkJgEmZMeDRghTvuA0aMzkLYD5FoUAC9ULtU">}
+{lang === 'he' && page === 'home' && <meta name="google-site-verification" content="V90c2mpDkJgEmZMeDRghTvuA0aMzkLYD5FoUAC9ULtU">}
 <meta name="theme-color" content="#161b2e">
 </head>
 <body>

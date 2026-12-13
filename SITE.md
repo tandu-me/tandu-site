@@ -95,7 +95,9 @@ backend owns codes. The site therefore has no server code of its own.
 ### The server
 
 The image is the built files in nginx, on Cloud Run, as the console is
-(`tandu-admin-web-client`). nginx does the routing:
+(`tandu-admin-web-client`). The routes are in `nginx/default.conf.template`;
+the nginx image fills in `PORT` (8080) and `GO_HOST` when the container
+starts. nginx does the routing:
 
 1. A path with a file serves the file. `/how-it-works` serves
    `how-it-works/index.html`.
@@ -103,14 +105,16 @@ The image is the built files in nginx, on Cloud Run, as the console is
 3. `www.tandu.me` answers 301 to the same path on `tandu.me`.
 4. A path of one segment with no file (`/kan11`) answers 302 to
    `https://<GO_HOST>/kan11`. `/en/kan11` answers 302 to
-   `https://<GO_HOST>/kan11/en`. The go host counts the visit and sends the
+   `https://<GO_HOST>/kan11/en`. The query of the link (`utm_*` and the
+   rest) goes on as it is. The go host counts the visit and sends the
    visitor back to the homepage with the code
    (`tandu-backend/CAMPAIGNS.md`, "The go host"). An unknown name comes
    back to the homepage the same way.
 5. Any other path with no file answers 302 to the homepage of its
    language.
-6. On `staging.tandu.me` each answer has `X-Robots-Tag: noindex`, so search
-   engines do not show the staging site.
+6. On `staging.tandu.me` and on the `run.app` URLs of the two services,
+   each answer has `X-Robots-Tag: noindex`, so search engines show only
+   `tandu.me`.
 
 The site sends a visitor to the go host and does not proxy: the go host
 sees the visitor's own address and user agent, which the sign-up match and
@@ -134,6 +138,8 @@ Google's A and AAAA records, and `www` and `staging` are CNAMEs to
 domain mappings: a visit from Israel to `europe-west1` is about a third of
 the time to `us-west1`, where the backend is. One image serves staging and
 prod; `GO_HOST` is an env var of the service, which nginx reads at start.
+The noindex of route 6 is a check of the request's host in nginx, not an env
+var, so the image needs no setting for it and a prod host never gets it.
 
 ### Delivery
 
@@ -141,6 +147,10 @@ The site follows `tandu-general/DELIVERY.md` like the console: a branch for
 each issue, `land` to `main`, a Cloud Build deploy of `main` to staging, and
 a promotion of the same image to prod with Asher's OK.
 
+- `cloudbuild-staging.yaml` runs on the `site-staging` trigger for each push
+  to `main`: it builds the image, deploys it to `tandu-site-staging` and runs
+  `scripts/smoke.sh`. `cloudbuild-promote.yaml` deploys the image of staging
+  to `tandu-site`; it runs by hand only, with Asher's OK.
 - `npm run gate` builds the site, checks the HTML and the links between pages,
   tests the nginx routes in the image (each row of "The server"), and
   compares screenshots of each page at 390, 768 and 1280 px with the
