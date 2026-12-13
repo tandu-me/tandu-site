@@ -12,7 +12,10 @@ for p in / /how-it-works /FAQ /faq /the-team /the-manifest /en /en/how-it-works 
   code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$p")
   [ "$code" = 200 ] || fail "$BASE$p answered $code"
 done
-curl -s "$BASE/" | grep -q 'google-site-verification' || fail "home has no google-site-verification tag"
+# Read the page first: `curl | grep -q` fails under pipefail when grep stops
+# early and curl gets SIGPIPE.
+home=$(curl -s "$BASE/")
+[[ "$home" == *google-site-verification* ]] || fail "home has no google-site-verification tag"
 loc=$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/no/such/page")
 case "$loc" in */) ;; *) fail "/no/such/page did not go to the homepage ($loc)";; esac
 
