@@ -44,6 +44,9 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
   .bar { display: flex; align-items: flex-start; height: f(70); }
   .logo { order: 3; margin-inline-start: auto; margin-inline-end: u(45); margin-top: f(5); }
   .logo img { width: u(105); height: auto; }
+  /* English: the logo stays on the left, and the menu button moves right. */
+  :global([dir='ltr']) .logo { order: 0; margin-inline-start: u(45); margin-inline-end: auto; }
+  :global([dir='ltr']) .burger { inset-inline-start: auto; inset-inline-end: u(37); }
 
   /* Phone and tablet menu. */
   .burger { order: 2; position: absolute; inset-inline-start: u(37); top: f(5); }
@@ -73,7 +76,7 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
       width: 222px; height: 48px; margin: 24px 60px 0 141px;
       border-radius: 100px; background: var(--teal); color: var(--navy) !important;
     }
-    :global([dir='ltr']) .nav { margin-inline-start: 423px; }
+    :global([dir='ltr']) .logo { margin-inline-start: 20px; margin-inline-end: auto; }
     .nav .switch { margin: 36px 60px 0; color: var(--teal); }
   }
 </style>
