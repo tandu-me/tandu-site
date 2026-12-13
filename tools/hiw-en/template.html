@@ -1,0 +1,139 @@
+<!doctype html>
+<!--
+  One English "how it works" mockup, drawn as the Hebrew one mirrored to LTR.
+  The phone frame, the status icons and the round icon buttons are cut from
+  the Hebrew step-1 image; everything inside the screen is drawn here with the
+  app's own wallpaper, avatar, colors and fonts. render.mjs opens this page
+  with ?step=N and saves a 1132x2158 PNG.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Assistant"; font-weight: 400; src: url("../../src/fonts/assistant-latin-400-normal.woff2"); }
+  @font-face { font-family: "Assistant"; font-weight: 700; src: url("../../src/fonts/assistant-latin-700-normal.woff2"); }
+
+  :root {
+    --bg: #12141F;
+    --chip: #1B2136;
+    --card: #1D2338;
+    --own: #2B3350;
+    --other: #6D767E;
+    --amber: #E4A45C;
+    --he: url("../../src/assets/how-it-works/he/step-1.png");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1132px; height: 2158px; background: transparent; overflow: hidden; }
+  body { position: relative; font-family: "Assistant", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+
+  /* The frame: the Hebrew image, with the screen drawn over it. */
+  .frame { position: absolute; inset: 0; background: var(--he) no-repeat; }
+  .screen {
+    position: absolute; left: 22px; top: 22px; width: 1088px; height: 2114px;
+    border-radius: 120px; overflow: hidden; background: var(--bg);
+  }
+  /* Children of .screen use image coordinates: offset by the 22px bezel. */
+  .screen > * { position: absolute; }
+  .wallpaper { left: -46px; top: 0; width: 1180px; height: 2114px; background: url("wallpaper.webp") center / cover; }
+  .fade { left: 0; top: 0; width: 1088px; height: 720px; background: linear-gradient(var(--bg) 0 380px, rgba(18,20,31,0) 720px); }
+  .glass { left: 0; top: 1862px; width: 1088px; height: 252px; background: rgba(18,20,31,0.53); }
+  .island { left: 374px; top: 30px; width: 342px; height: 100px; border-radius: 50px; background: #000; }
+  .home { left: 360px; top: 2078px; width: 370px; height: 13px; border-radius: 7px; background: #f0f0f1; }
+
+  /* Header: face, name, role and status; the buttons are cuts. */
+  .face { left: 49px; top: 186px; width: 142px; height: 142px; border-radius: 50%; overflow: hidden; }
+  .face img { width: 100%; height: 100%; display: block; }
+  .face-dot { left: 166px; top: 296px; width: 30px; height: 30px; border-radius: 50%; background: var(--amber); border: 5px solid var(--bg); }
+  .who { left: 223px; top: 196px; }
+  .name { font-weight: 700; font-size: 46px; line-height: 56px; }
+  .role { margin-top: 14px; font-size: 35px; line-height: 44px; color: #A3A9B4; display: flex; align-items: center; gap: 22px; }
+  .role i { width: 18px; height: 18px; border-radius: 50%; background: var(--amber); display: block; }
+
+  .dash { left: 506px; top: 431px; width: 76px; height: 8px; border-radius: 4px; background: var(--amber); }
+  .title {
+    left: 64px; top: 478px; width: 960px; text-align: center;
+    font-weight: 700; font-size: 92px; line-height: 110px; letter-spacing: -0.5px;
+  }
+
+  /* The thread sits on the composer, newest at the bottom. */
+  .thread { left: 50px; bottom: 311px; width: 988px; display: flex; flex-direction: column; gap: 45px; }
+  .bubble {
+    max-width: 792px; padding: 26px 45px 14px; border-radius: 42px;
+    font-size: 43px; line-height: 70px;
+  }
+  .bubble time { display: block; text-align: right; font-size: 25px; line-height: 30px; color: rgba(255,255,255,0.5); margin-top: 4px; margin-right: -22px; }
+  .her { align-self: flex-start; background: var(--other); border-bottom-left-radius: 4px; box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
+  .me { align-self: flex-end; background: var(--own); border-bottom-right-radius: 4px; }
+
+  .field { left: 34px; top: 1888px; width: 729px; height: 132px; border-radius: 66px; background: var(--card); }
+  .field span { position: absolute; left: 56px; top: 0; line-height: 132px; font-size: 45px; color: #7E8495; }
+
+  /* Cuts from the Hebrew image, moved to their mirrored places. */
+  .cut { position: absolute; background: var(--he) no-repeat; }
+  .round { border-radius: 50%; }
+</style>
+</head>
+<body>
+  <div class="frame"></div>
+  <div class="screen">
+    <div class="wallpaper"></div>
+    <div class="fade"></div>
+    <div class="glass"></div>
+    <div class="island"></div>
+    <div class="face"><img src="matchmaker.png" alt=""></div>
+    <div class="face-dot"></div>
+    <div class="who">
+      <div class="name">Rona</div>
+      <div class="role">Your matchmaker <i></i> listening</div>
+    </div>
+    <div class="dash"></div>
+    <h1 class="title" id="title"></h1>
+    <div class="thread" id="thread"></div>
+    <div class="field"><span>Write…</span></div>
+    <div class="home"></div>
+  </div>
+  <div id="cuts"></div>
+<script>
+  // [x, y, w, h, round] in the Hebrew image; each lands mirrored on x.
+  const CUTS = [
+    [96, 76, 216, 54, false],   // signal, wifi, battery
+    [918, 74, 108, 56, false],  // 9:41
+    [61, 210, 122, 122, true],  // settings button
+    [210, 210, 122, 122, true], // gallery button
+    [55, 1908, 134, 134, true], // mic button
+    [210, 1918, 114, 114, true] // attach button
+  ];
+  const cuts = document.getElementById("cuts");
+  for (const [x, y, w, h, round] of CUTS) {
+    const d = document.createElement("div");
+    d.className = "cut" + (round ? " round" : "");
+    Object.assign(d.style, {
+      left: (1132 - x - w) + "px", top: y + "px", width: w + "px", height: h + "px",
+      backgroundPosition: `${-x}px ${-y}px`,
+    });
+    cuts.appendChild(d);
+  }
+
+  const n = Number(new URLSearchParams(location.search).get("step") || 1);
+  fetch("steps.json").then((r) => r.json()).then(async (steps) => {
+    const step = steps[n - 1];
+    document.getElementById("title").textContent = step.title;
+    const thread = document.getElementById("thread");
+    for (const m of step.chat) {
+      const b = document.createElement("div");
+      b.className = "bubble " + m.from;
+      b.textContent = m.text;
+      const t = document.createElement("time");
+      t.textContent = m.time;
+      b.appendChild(t);
+      thread.appendChild(b);
+    }
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((i) => i.decode()));
+    // Fail the render when the thread runs up into the headline.
+    const gap = thread.getBoundingClientRect().top - document.getElementById("title").getBoundingClientRect().bottom;
+    document.body.dataset.ready = gap >= 40 ? "ok" : `overlap ${Math.round(gap)}px`;
+  });
+</script>
+</body>
+</html>

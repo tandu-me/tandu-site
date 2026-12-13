@@ -1,0 +1,45 @@
+[
+  {
+    "title": "She gets to know you",
+    "chat": [
+      { "from": "her", "time": "20:40", "text": "Before I start searching, I want to get to know you a little. What matters most to you in a relationship?" },
+      { "from": "me", "time": "20:41", "text": "Having a partner. Someone steady, but also fun to be with." },
+      { "from": "her", "time": "20:42", "text": "And by steady, do you mean calm and sure of themselves, or someone who knows exactly what they want?" },
+      { "from": "me", "time": "20:43", "text": "Honestly? Both." }
+    ]
+  },
+  {
+    "title": "She searches for you",
+    "chat": [
+      { "from": "her", "time": "20:40", "text": "I found someone worth meeting. His name is Omer, 34, from Tel Aviv. He's outgoing, loves going out just like you, and you both love long talks late into the night :)" },
+      { "from": "me", "time": "20:41", "text": "I'm curious" },
+      { "from": "her", "time": "20:42", "text": "Want to see a photo?" }
+    ]
+  },
+  {
+    "title": "She helps you decide",
+    "chat": [
+      { "from": "me", "time": "20:40", "text": "I don't know. She's not really my type." },
+      { "from": "her", "time": "20:41", "text": "True, she's not exactly the type you're drawn to. But you have a lot in common, and she takes initiative, which you said was missing on your last dates. Worth giving it one date." },
+      { "from": "me", "time": "20:42", "text": "Okay, you convinced me." }
+    ]
+  },
+  {
+    "title": "She's with you after the match, too",
+    "chat": [
+      { "from": "her", "time": "20:40", "text": "How was the third date?" },
+      { "from": "me", "time": "20:41", "text": "Nice, but I still don't feel it's the one." },
+      { "from": "her", "time": "20:42", "text": "Then maybe there's no need to keep going. Sometimes it's right to just end it nicely and move on." },
+      { "from": "me", "time": "20:43", "text": "Yeah, I think you're right." }
+    ]
+  },
+  {
+    "title": "She fine-tunes the search",
+    "chat": [
+      { "from": "me", "time": "20:40", "text": "I think I figured out what bothered me. She was nice, but very passive." },
+      { "from": "her", "time": "20:41", "text": "Interesting, that's the second time you've said that. Looks like initiative matters to you more than we thought." },
+      { "from": "me", "time": "20:42", "text": "Yes, you're right." },
+      { "from": "her", "time": "20:43", "text": "Noted. Back to searching. This time, someone who takes initiative :)" }
+    ]
+  }
+]
