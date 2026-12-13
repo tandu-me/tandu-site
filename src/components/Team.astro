@@ -1,0 +1,102 @@
+---
+// The team page: the two founders (bios in team-*.md) and the matchmakers.
+// Wix places the two founder blocks a little differently; the per-person
+// numbers below keep those offsets.
+import { Image } from 'astro:assets';
+import Matchmakers from './Matchmakers.astro';
+import asher from '../assets/team/asher.jpg';
+import eliana from '../assets/team/eliana.png';
+import whatsapp from '../icons/whatsapp.svg?raw';
+import { text, type Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text[lang].team;
+type Bio = { frontmatter: { name: string; alt: string; email: string; whatsapp: string }; compiledContent: () => string | Promise<string> };
+const files = import.meta.glob<Bio>('../text/*/team-*.md', { eager: true });
+const people = await Promise.all([
+  { key: 'eliana', photo: eliana },
+  { key: 'asher', photo: asher },
+].map(async (p) => {
+  const md = files[`../text/${lang}/team-${p.key}.md`];
+  return { ...p, ...md.frontmatter, html: await md.compiledContent() };
+}));
+---
+<section class="team">
+  <div class="wrap team-in">
+    <h2>{t.title}</h2>
+    <div class="people">
+      {people.map((p) => (
+        <article class={`person ${p.key}`}>
+          <Image src={p.photo} alt={p.alt} widths={[246, 309, 485, 618, 970]} sizes="(min-width: 1024px) 309px, calc(246 * 100vw / 390)" />
+          <h5>{p.name}</h5>
+          <div class="bio" set:html={p.html} />
+          <a class="email" href={`mailto:${p.email}`}>{p.email}</a>
+          <a class="wa" href={p.whatsapp} target="_blank" rel="noopener" aria-label={`${t.whatsapp} ${p.name.split(',')[0]}`}><Fragment set:html={whatsapp} /></a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="mm">
+  <div class="wrap mm-in">
+    <Matchmakers lang={lang} class="anim" />
+    <h2>{t.matchmakersTitle}</h2>
+    <p>{t.matchmakersText}</p>
+  </div>
+</section>
+
+<style>
+  /* Phone and tablet: one centered column. */
+  .team-in { padding: f(65) 0 f(54); text-align: center; }
+  h2 { font-size: f(28); line-height: 1; }
+  .people { margin-top: f(40); }
+  .person { width: u(246); margin-inline: auto; }
+  .person.asher { margin-top: f(47); }
+  .person img { width: u(246); height: u(246); border-radius: u(16); object-fit: cover; }
+  h5 { margin-top: f(40); font-size: f(18); line-height: 1.1; }
+  .bio { margin-top: f(11); font-size: f(18); line-height: 1.35; }
+  .email {
+    display: block; margin-top: f(13);
+    font: 400 f(18)/1.35 'IBM Plex Sans', sans-serif;
+    direction: ltr;
+  }
+  .asher .email { margin-top: f(48); }
+  .wa { display: block; width: u(39); height: u(48); margin: f(33) auto 0; }
+  .asher .wa { width: u(31); height: u(31); margin-top: f(24); }
+  .wa :global(svg) { width: 100%; height: 100%; }
+
+  .mm { background: var(--hero); }
+  .mm-in { padding: 0 u(51) f(54) u(45); text-align: center; }
+  /* Wix sets this block 3 px off center; physical sides, mirrored in English. */
+  :global([dir='ltr']) .mm-in { padding-right: u(45); padding-left: u(51); }
+  /* The class goes to the child component root, so it needs :global. */
+  .mm-in :global(.anim) { width: u(342); height: f(250); margin-inline: u(-24); }
+  .mm h2 { position: relative; margin-top: f(-37); }
+  .mm p { margin-top: f(7); font-size: f(18); line-height: 1.35; }
+
+  /* Desktop: two blocks side by side, placed as on Wix. The minimum bio
+     heights put the Hebrew emails where Wix has them; a longer bio (English)
+     moves its email and icon down. */
+  @media (min-width: 1024px) {
+    .team-in { min-height: 1166px; padding: 80px 0 128px; }
+    h2 { font-size: 48px; }
+    .people { display: flex; align-items: flex-start; gap: 158px; margin-top: 65px; padding-inline-start: 155px; }
+    .person, .person.asher { --img: 26px; width: 374px; min-height: 845px; margin: 0; padding: 0 32px; }
+    .person.eliana { --img: 32px; }
+    .person img { width: 309px; height: 309px; margin-top: var(--img); border-radius: 20px; }
+    h5 { margin-top: calc(371px - var(--img) - 309px); font-size: 20px; }
+    .bio { min-height: 331px; margin-top: 4px; font-size: 20px; }
+    .asher .bio { min-height: 328px; }
+    .email, .asher .email { margin-top: 0; font-size: 20px; }
+    .wa, .asher .wa { width: 39px; height: 39px; margin: 30px auto 0; }
+    .asher .wa { margin-top: 32px; }
+
+    .mm-in, :global([dir='ltr']) .mm-in { min-height: 515px; padding: 0 0 51px; }
+    .mm-in :global(.anim) { width: 402px; height: 253px; margin: 0 auto; }
+    .mm h2, .mm p { width: 720px; margin-inline: auto; }
+    .mm h2 { margin-top: -25px; font-size: 48px; }
+    .mm p { margin-top: 26px; font-size: 20px; }
+  }
+</style>
