@@ -1,0 +1,74 @@
+---
+// The FAQ page: each "## question" of faq.md becomes an item that opens.
+// Phone: items with a line under each. Tablet and desktop: boxed items.
+import { text, type Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const files = import.meta.glob<{ compiledContent: () => string | Promise<string> }>('../text/*/faq.md', { eager: true });
+const html = await files[`../text/${lang}/faq.md`].compiledContent();
+const items = html.split(/<h2[^>]*>/).slice(1).map((part) => {
+  const [q, a] = part.split('</h2>');
+  return { q: q.trim(), a: a.trim() };
+});
+---
+<section class="faq">
+  <div class="wrap faq-in">
+    <h1>{text[lang].faq.title}</h1>
+    <div class="items">
+      {items.map((it) => (
+        <details>
+          <summary>
+            <h3 set:html={it.q} />
+            <svg viewBox="0 0 30 30" aria-hidden="true"><polyline points="6,11 15,20 24,11" /></svg>
+          </summary>
+          <div class="a" set:html={it.a} />
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Phone: lines between the items. */
+  .faq-in { min-height: f(1333); padding: f(52) u(40) f(40); }
+  h1 { margin-inline: u(-16); font-size: f(27.4); line-height: 1; }
+  .items { margin-top: f(39); }
+  details { padding-bottom: f(6); border-bottom: 1px solid var(--text); margin-bottom: f(6); }
+  summary {
+    display: flex; align-items: flex-start; gap: 0;
+    min-height: f(72); padding: f(20) 0;
+    list-style: none; cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  h3 {
+    flex: 1; align-self: center;
+    font: 400 f(20)/1.2 var(--body);
+  }
+  svg {
+    flex: none; width: f(30); height: f(30);
+    fill: none; stroke: var(--text); stroke-width: 1.5;
+  }
+  details[open] svg { transform: rotate(180deg); }
+  .a { padding-bottom: f(20); font-size: f(16); line-height: 1.5; }
+  .a :global(p + p) { margin-top: f(12); }
+  .a :global(a) { color: var(--orange); }
+
+  /* Tablet and desktop: boxed items. */
+  @media (min-width: 768px) {
+    .faq-in { padding: f(52) calc(u(24) + 32px) 0; }
+    h1 { margin-inline: -33px; }
+    .items { margin-top: 24px; }
+    details { margin-bottom: 12px; padding: 0; border: 1px solid var(--text); }
+    details:last-child { margin-bottom: 0; }
+    summary { align-items: flex-start; min-height: 80px; padding: 28px 24px 0; }
+    h3 { align-self: flex-start; font-size: 20px; line-height: 24px; }
+    svg { width: 30px; height: 30px; margin-top: -4px; }
+    .a { padding: 5px 24px 59px; padding-inline-end: 56px; font-size: 16px; line-height: 24px; }
+    .a :global(p + p) { margin-top: 12px; }
+  }
+  @media (min-width: 1024px) {
+    .faq-in { min-height: 1248px; padding: 28px 32px 37px; }
+    h1 { margin-inline: 5px; font-size: 42.67px; }
+  }
+</style>
