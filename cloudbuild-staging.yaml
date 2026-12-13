@@ -60,6 +60,7 @@ steps:
         REV="$(gcloud run deploy "${_SERVICE}" --image "${_ARTIFACT_REPO}:${COMMIT_SHA}" \
           --region "${_REGION}" --project "${_STAGING_PROJECT}" \
           --allow-unauthenticated --port 8080 \
+          --service-account "tandu-run@${_STAGING_PROJECT}.iam.gserviceaccount.com" \
           --set-env-vars "GO_HOST=${_GO_HOST}" \
           --format 'value(status.latestCreatedRevisionName)')"
         gcloud run services update-traffic "${_SERVICE}" --to-revisions "$$REV=100" \

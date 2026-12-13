@@ -133,6 +133,7 @@ HTML pages are `no-cache`. nginx compresses text with gzip.
 |---|---|---|
 | Cloud Run service | `tandu-site-staging` in `tandu-staging` | `tandu-site` in `tandu-prod` |
 | Region | `europe-west1` | `europe-west1` |
+| Runs as | `tandu-run@tandu-staging` | `tandu-run@tandu-prod` |
 | Hosts | `staging.tandu.me` | `tandu.me`, `www.tandu.me` |
 | `GO_HOST` | `go-staging.tandu.me` | `go.tandu.me` |
 

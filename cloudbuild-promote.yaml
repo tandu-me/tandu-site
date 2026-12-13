@@ -57,6 +57,7 @@ steps:
         gcloud run deploy "${_PROD_SERVICE}" --image "$$IMG" \
           --region "${_REGION}" --project "${_PROD_PROJECT}" \
           --allow-unauthenticated --port 8080 \
+          --service-account "tandu-run@${_PROD_PROJECT}.iam.gserviceaccount.com" \
           --set-env-vars "GO_HOST=${_GO_HOST}"
 
   # 4. Smoke-test prod.
