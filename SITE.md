@@ -1,7 +1,8 @@
 # The marketing site
 
 `tandu.me` is the public site of Tandu: what Tandu is, how it works, who we
-are, and the way to the app stores. It is in code in this repo. A stream
+are, and the way to the app stores. It is in code in this repo,
+`tandu-me/tandu-site`. A stream
 changes it like any other code, through an issue and a branch.
 
 Other public pages are not here. The privacy policy and the terms are at
@@ -55,3 +56,96 @@ A change to the site is an issue and a branch, like any code. Text, images
 and pages change in this repo; nobody edits the site in a site builder. A
 change to the Hebrew text keeps the English text the same in meaning, and
 the other way, in the same change.
+
+## How the site is built
+
+The site is static files: no page has logic for each request. The only
+part that changes per visitor is the code in a campaign link, and the
+backend owns codes. The site therefore has no server code of its own.
+
+### The source
+
+- **Astro**, in static mode. It writes plain HTML and CSS, with no
+  JavaScript unless a page asks for it. Each page is one component that
+  takes the language. `src/pages/` has the Hebrew page and the English page
+  of each path; both call the same component.
+- **The text** of each language is in `src/text/he/` and `src/text/en/`.
+  The FAQ, the team bios and the manifest are Markdown there. A text change
+  is a change in these files only.
+- **The images** are the Wix originals in `src/assets/`. Astro writes them
+  as WebP in the sizes that each layout needs. The "how it works"
+  screenshots have one set for each language.
+- **The fonts** (Rubik, IBM Plex Sans, IBM Plex Mono, Assistant) are files
+  in the repo. No request goes to Google Fonts.
+- **The two animations** (the home hero, the matchmakers on the team page)
+  are the Wix HTML embeds, as components in the repo.
+- **The install-button script** is the one script on the site, inline in
+  the page. When the URL has `?c=<code>` and the code has the form of a
+  code, it points each install button to `<go host>/<code>/install`. The
+  script takes the go host from the page's host: `go-staging.tandu.me` on
+  `staging.tandu.me`, else `go.tandu.me`.
+- **Search.** Each page has its title, description, the share image
+  (`og:image`), a canonical URL on `https://tandu.me` and the `hreflang`
+  pair of its other language. The build writes `sitemap.xml` and
+  `robots.txt`. The home page keeps the `google-site-verification` tag of
+  the Wix site, so Search Console keeps the property.
+- **No analytics script.** Visits show in the request logs of the service.
+  Campaign visits count in the backend (`tandu-backend/CAMPAIGNS.md`).
+
+### The server
+
+The image is the built files in nginx, on Cloud Run, as the console is
+(`tandu-admin-web-client`). nginx does the routing:
+
+1. A path with a file serves the file. `/how-it-works` serves
+   `how-it-works/index.html`.
+2. `/faq` and `/en/faq` serve the FAQ (Wix used `/FAQ`; both work).
+3. `www.tandu.me` answers 301 to the same path on `tandu.me`.
+4. A path of one segment with no file (`/kan11`) answers 302 to
+   `https://<GO_HOST>/kan11`. `/en/kan11` answers 302 to
+   `https://<GO_HOST>/kan11/en`. The go host counts the visit and sends the
+   visitor back to the homepage with the code
+   (`tandu-backend/CAMPAIGNS.md`, "The go host"). An unknown name comes
+   back to the homepage the same way.
+5. Any other path with no file answers 302 to the homepage of its
+   language.
+6. On `staging.tandu.me` each answer has `X-Robots-Tag: noindex`, so search
+   engines do not show the staging site.
+
+The site sends a visitor to the go host and does not proxy: the go host
+sees the visitor's own address and user agent, which the sign-up match and
+the store choice need.
+
+Built files with a content hash in the name keep for a year in the browser;
+HTML pages are `no-cache`. nginx compresses text with gzip.
+
+### Hosting
+
+| | Staging | Prod |
+|---|---|---|
+| Cloud Run service | `tandu-site-staging` in `tandu-staging` | `tandu-site` in `tandu-prod` |
+| Region | `europe-west1` | `europe-west1` |
+| Hosts | `staging.tandu.me` | `tandu.me`, `www.tandu.me` |
+| `GO_HOST` | `go-staging.tandu.me` | `go.tandu.me` |
+
+The hosts are Cloud Run domain mappings. DNS is at Dynadot: the apex has
+Google's A and AAAA records, and `www` and `staging` are CNAMEs to
+`ghs.googlehosted.com`. The region is the closest one to Israel that has
+domain mappings: a visit from Israel to `europe-west1` is about a third of
+the time to `us-west1`, where the backend is. One image serves staging and
+prod; `GO_HOST` is an env var of the service, which nginx reads at start.
+
+### Delivery
+
+The site follows `tandu-general/DELIVERY.md` like the console: a branch for
+each issue, `land` to `main`, a Cloud Build deploy of `main` to staging, and
+a promotion of the same image to prod with Asher's OK.
+
+- `npm run gate` builds the site, checks the HTML and the links between pages,
+  tests the nginx routes in the image (each row of "The server"), and
+  compares screenshots of each page at 390, 768 and 1280 px with the
+  approved screenshots in `tests/screens/`. A change to the design updates
+  those screenshots in the same branch.
+- A new page at the top level (`/<path>`) also goes into the reserved
+  names of the backend (`tandu-backend/CAMPAIGNS.md`, "As a named link"), in
+  the same issue, so no code can take that name.
