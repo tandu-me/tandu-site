@@ -1,0 +1,88 @@
+# The site's routes (SITE.md, "The server"). envsubst fills PORT and GO_HOST
+# when the container starts; every other $name is nginx's own.
+
+# 6. Search engines must not show staging. The host check covers
+# staging.tandu.me and the run.app URLs of both services (prod has its
+# canonical URL on tandu.me). An empty value sends no header.
+map $host $robots_tag {
+  default            "";
+  staging.tandu.me   "noindex";
+  ~\.run\.app$       "noindex";
+}
+
+# 4. A campaign name or code: one path segment, or one after /en/. The map
+# reads the raw request, so a name in Hebrew goes on still URL-encoded, and
+# the query (utm_* and the rest) goes on as it is.
+map $request_uri $go_path {
+  default                          "";
+  ~^/en/(?<s>[^/?.]+)/?(?<q>\?.*)?$  "$s/en$q";
+  ~^/(?<s>[^/?.]+)/?(?<q>\?.*)?$     "$s$q";
+}
+
+# 3. www.tandu.me answers 301 to the same path on tandu.me.
+server {
+  listen ${PORT};
+  server_name www.tandu.me;
+  return 301 https://tandu.me$request_uri;
+}
+
+server {
+  listen ${PORT} default_server;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+  # Cloud Run ends TLS in front of nginx: a redirect to the site itself is a
+  # path only, so it never names http:// or port 8080.
+  absolute_redirect off;
+
+  gzip on;
+  gzip_vary on;
+  gzip_proxied any;
+  gzip_comp_level 6;
+  gzip_min_length 512;
+  gzip_types text/css text/plain text/xml application/javascript
+             application/json application/xml image/svg+xml;
+
+  # Astro names each built file after its content hash: the browser keeps it
+  # for a year. A missing file is a 404, never a page.
+  location /_astro/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    add_header X-Robots-Tag $robots_tag always;
+    try_files $uri =404;
+  }
+
+  # 2. Wix used /FAQ; the lower-case path opens the same page.
+  location = /faq {
+    add_header Cache-Control "no-cache";
+    add_header X-Robots-Tag $robots_tag always;
+    try_files /FAQ/index.html =404;
+  }
+  location = /en/faq {
+    add_header Cache-Control "no-cache";
+    add_header X-Robots-Tag $robots_tag always;
+    try_files /en/FAQ/index.html =404;
+  }
+
+  # 1. A path with a file serves the file: /how-it-works serves
+  # how-it-works/index.html. HTML pages are no-cache, so a deploy shows at
+  # the next visit (a cheap 304 when nothing changed).
+  location / {
+    add_header Cache-Control "no-cache";
+    add_header X-Robots-Tag $robots_tag always;
+    try_files $uri $uri/index.html @nofile;
+  }
+
+  # 4 and 5. No file: a campaign name or code goes to the go host, which
+  # counts the visit and sends the visitor back with the code. Any other
+  # path goes to the homepage of its language.
+  location @nofile {
+    add_header X-Robots-Tag $robots_tag always;
+    if ($go_path != "") {
+      return 302 https://${GO_HOST}/$go_path;
+    }
+    if ($uri ~ ^/en(/|$)) {
+      return 302 /en;
+    }
+    return 302 /;
+  }
+}

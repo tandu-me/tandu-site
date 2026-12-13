@@ -1,0 +1,73 @@
+# Cloud Build: the staging deploy of the site (SITE.md, "Delivery"). Every
+# push to `main` builds the image, deploys it to tandu-site-staging and
+# smoke-tests it. Prod is a separate, manual promotion of the same image
+# (cloudbuild-promote.yaml). The pattern is the console's
+# (tandu-admin-web-client/cloudbuild-staging.yaml).
+#
+# Runs on the `site-staging` trigger in tandu-staging. The site has no build
+# stamp, no DB migration and no secrets.
+#
+# Cloud Build reads every `$NAME` / `${NAME}` below as a substitution; shell
+# variables are written `$$NAME`.
+
+substitutions:
+  _REGION: europe-west1
+  _REGISTRY_REGION: us-west1
+  _STAGING_PROJECT: tandu-staging
+  _ARTIFACT_REPO: us-west1-docker.pkg.dev/tandu-shared/tandu/tandu-site
+  _SERVICE: tandu-site-staging
+  _GO_HOST: go-staging.tandu.me
+  _STAGING_URL: https://tandu-site-staging-858568617029.europe-west1.run.app
+
+options:
+  # Required: this build runs under a custom trigger SA, not the default Cloud
+  # Build SA, and Cloud Build requires an explicit logging destination then.
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 1200s
+
+steps:
+  # The push target (tandu-shared) is in another project: it needs an
+  # explicit docker credential helper.
+  - id: configure-docker
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args: ['-c', 'gcloud auth configure-docker ${_REGISTRY_REGION}-docker.pkg.dev -q']
+
+  # 1. Build and push, tagged by the full commit sha, so prod promotes (and
+  #    rolls back to) this exact image.
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    waitFor: [configure-docker]
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        docker build -t "${_ARTIFACT_REPO}:${COMMIT_SHA}" .
+        docker push "${_ARTIFACT_REPO}:${COMMIT_SHA}"
+
+  # 2. Deploy, then send 100% of the traffic to the new revision by name.
+  #    GO_HOST is the only setting that differs between staging and prod.
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    waitFor: [build]
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        REV="$(gcloud run deploy "${_SERVICE}" --image "${_ARTIFACT_REPO}:${COMMIT_SHA}" \
+          --region "${_REGION}" --project "${_STAGING_PROJECT}" \
+          --allow-unauthenticated --port 8080 \
+          --set-env-vars "GO_HOST=${_GO_HOST}" \
+          --format 'value(status.latestCreatedRevisionName)')"
+        gcloud run services update-traffic "${_SERVICE}" --to-revisions "$$REV=100" \
+          --region "${_REGION}" --project "${_STAGING_PROJECT}"
+
+  # 3. Smoke: the pages answer and the routes work.
+  - id: smoke
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    waitFor: [deploy]
+    entrypoint: bash
+    args: ['-c', './scripts/smoke.sh "${_STAGING_URL}"']

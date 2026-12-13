@@ -1,0 +1,67 @@
+# Cloud Build: the prod promotion of the site. MANUAL INVOCATION ONLY, with
+# Asher's OK each time (tandu-general/DELIVERY.md). Never connect it to a
+# push or PR event. No rebuild: it deploys the exact image that serves
+# tandu-site-staging now. The pattern is the console's
+# (tandu-admin-web-client/cloudbuild-promote.yaml).
+
+substitutions:
+  _REGION: europe-west1
+  _PROD_PROJECT: tandu-prod
+  _STAGING_PROJECT: tandu-staging
+  _STAGING_SERVICE: tandu-site-staging
+  _PROD_SERVICE: tandu-site
+  _GO_HOST: go.tandu.me
+  _STAGING_URL: https://tandu-site-staging-858568617029.europe-west1.run.app
+  _PROD_URL: https://tandu-site-363093864741.europe-west1.run.app
+
+options:
+  # Required: this build runs under a custom trigger SA, not the default
+  # Cloud Build SA.
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 900s
+
+steps:
+  # 1. Gate: do not promote if staging itself does not serve.
+  - id: smoke-staging-gate
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args: ['-c', './scripts/smoke.sh "${_STAGING_URL}"']
+
+  # 2. Get the image that serves staging now. Written to /workspace, so the
+  #    next step (a new container) can read it.
+  - id: resolve-image
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    waitFor: [smoke-staging-gate]
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        IMG=$(gcloud run services describe "${_STAGING_SERVICE}" \
+          --region "${_REGION}" --project "${_STAGING_PROJECT}" \
+          --format='value(spec.template.spec.containers[0].image)')
+        echo "Promoting staging image: $$IMG"
+        echo "$$IMG" > /workspace/promote-image.txt
+
+  # 3. Deploy prod with that exact image and the prod GO_HOST.
+  - id: deploy-prod
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    waitFor: [resolve-image]
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        IMG=$(cat /workspace/promote-image.txt)
+        gcloud run deploy "${_PROD_SERVICE}" --image "$$IMG" \
+          --region "${_REGION}" --project "${_PROD_PROJECT}" \
+          --allow-unauthenticated --port 8080 \
+          --set-env-vars "GO_HOST=${_GO_HOST}"
+
+  # 4. Smoke-test prod.
+  - id: smoke-prod
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    waitFor: [deploy-prod]
+    entrypoint: bash
+    args: ['-c', './scripts/smoke.sh "${_PROD_URL}"']

@@ -1,0 +1,9 @@
+.git
+.worktrees
+node_modules
+dist
+.astro
+tests
+tools
+test-results
+playwright-report
