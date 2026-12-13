@@ -1,0 +1,79 @@
+---
+// The header. Desktop: logo, menu, language switch and (Hebrew only) the
+// manifest pill. Phone and tablet: logo and a menu button that opens the
+// menu with the language switch.
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import burger from '../icons/burger.svg?raw';
+import { menu, paths, switchPath, text, other, type Lang, type PageKey } from '../lib/site';
+
+interface Props { lang: Lang; page: PageKey }
+const { lang, page } = Astro.props;
+const t = text[lang].nav as Record<string, string>;
+const items = menu[lang].map((k) => ({ key: k, href: paths[k][lang]!, label: t[k] }));
+const sw = { href: switchPath(page, lang), label: t.switch, title: t.switchLabel, lang: other(lang) };
+const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest } : null;
+---
+<header class="hdr">
+  <div class="wrap bar">
+    <a class="logo" href={paths.home[lang]} aria-label={t.logo}>
+      <Image src={logo} alt="" widths={[210, 356, 420]} sizes="(min-width: 1024px) 178px, calc(105 * 100vw / 390)" loading="eager" fetchpriority="high" />
+    </a>
+    <nav class="desk nav" aria-label={t.main}>
+      {manifest && <a class="pill" href={manifest.href} aria-current={page === 'manifest' ? 'page' : undefined}>{manifest.label}</a>}
+      <ul>
+        {items.map((i) => <li><a href={i.href} aria-current={i.key === page ? 'page' : undefined}>{i.label}</a></li>)}
+      </ul>
+      <a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a>
+    </nav>
+    <details class="mob burger">
+      <summary aria-label={t.menu}><Fragment set:html={burger} /></summary>
+      <nav class="sheet" aria-label={t.main}>
+        <ul>
+          {items.map((i) => <li><a href={i.href} aria-current={i.key === page ? 'page' : undefined}>{i.label}</a></li>)}
+          {manifest && <li><a href={manifest.href} aria-current={page === 'manifest' ? 'page' : undefined}>{manifest.label}</a></li>}
+          <li><a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .hdr { position: relative; z-index: 10; background: var(--navy); }
+  .bar { display: flex; align-items: flex-start; height: f(70); }
+  .logo { order: 3; margin-inline-start: auto; margin-inline-end: u(45); margin-top: f(5); }
+  .logo img { width: u(105); height: auto; }
+
+  /* Phone and tablet menu. */
+  .burger { order: 2; position: absolute; inset-inline-start: u(37); top: f(5); }
+  .burger summary { list-style: none; cursor: pointer; width: f(42); height: f(48); display: flex; align-items: center; }
+  .burger summary::-webkit-details-marker { display: none; }
+  .burger summary :global(svg) { width: f(42); height: f(42); fill: var(--text); }
+  .sheet {
+    position: fixed; inset: f(70) 0 0 0; z-index: 20;
+    background: var(--navy);
+    padding-top: f(40);
+  }
+  .sheet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: f(28); }
+  .sheet a { font: 400 f(24)/1.35 var(--body); text-decoration: none; }
+  .sheet a[aria-current='page'] { text-decoration: underline; text-underline-offset: f(6); }
+  .sheet .switch { color: var(--teal); }
+
+  @media (min-width: 1024px) {
+    .bar { height: 102px; }
+    .logo { margin-inline-end: 20px; margin-top: 16px; }
+    .logo img { width: 178px; }
+    .nav { order: 1; display: flex; align-items: flex-start; }
+    .nav ul { list-style: none; margin: 36px 0 0; padding: 0; display: flex; gap: 60px; }
+    .nav a { font: 400 16px/21.6px var(--body); text-decoration: none; white-space: nowrap; }
+    .nav ul a[aria-current='page'] { text-decoration: underline; text-underline-offset: 4px; }
+    .pill {
+      display: flex; align-items: center; justify-content: center;
+      width: 222px; height: 48px; margin: 24px 60px 0 141px;
+      border-radius: 100px; background: var(--teal); color: var(--navy) !important;
+    }
+    :global([dir='ltr']) .nav { margin-inline-start: 423px; }
+    .nav .switch { margin: 36px 60px 0; color: var(--teal); }
+  }
+</style>

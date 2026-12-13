@@ -1,0 +1,80 @@
+---
+// The page shell: head tags for search and sharing, header, footer and the
+// install-button script (the one script of the site).
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { paths, text, type Lang, type PageKey } from '../lib/site';
+import icon from '../assets/brand/icon.png';
+import ogImage from '../assets/brand/og-image.png';
+
+interface Props { lang: Lang; page: PageKey }
+const { lang, page } = Astro.props;
+const t = text[lang];
+const meta = (t.meta as Record<string, any>)[page];
+const site = 'https://tandu.me';
+const url = (p: string) => site + (p === '/' ? '' : p);
+const self = paths[page][lang]!;
+const pair = paths[page];
+const favicon = await getImage({ src: icon, width: 32, height: 32, fit: 'contain', format: 'png' });
+const touch = await getImage({ src: icon, width: 180, height: 180, fit: 'contain', format: 'png' });
+const og = await getImage({ src: ogImage, format: 'png' });
+---
+<!doctype html>
+<html lang={lang} dir={lang === 'he' ? 'rtl' : 'ltr'}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{meta.title}</title>
+<meta name="description" content={meta.description}>
+<link rel="canonical" href={url(self)}>
+{pair.he && pair.en && <link rel="alternate" hreflang="he" href={url(pair.he)}>}
+{pair.he && pair.en && <link rel="alternate" hreflang="en" href={url(pair.en)}>}
+{pair.he && pair.en && <link rel="alternate" hreflang="x-default" href={url(pair.he)}>}
+<link rel="icon" type="image/png" sizes="32x32" href={favicon.src}>
+<link rel="apple-touch-icon" href={touch.src}>
+<meta property="og:title" content={meta.title}>
+<meta property="og:description" content={meta.description}>
+<meta property="og:image" content={site + og.src}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content={url(self)}>
+<meta property="og:site_name" content={t.meta.siteName}>
+<meta property="og:locale" content={t.meta.ogLocale}>
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={meta.title}>
+<meta name="twitter:description" content={meta.description}>
+<meta name="twitter:image" content={site + og.src}>
+{lang === 'he' && <meta name="google-site-verification" content="V90c2mpDkJgEmZMeDRghTvuA0aMzkLYD5FoUAC9ULtU">}
+<meta name="theme-color" content="#161b2e">
+</head>
+<body>
+<Header lang={lang} page={page} />
+<main>
+<slot />
+</main>
+<Footer lang={lang} />
+<script is:inline>
+/* Install buttons: with a campaign code in ?c=, each store button goes to
+   the go host, which counts the install step and opens the right store.
+   Internal links keep the code across pages and languages. */
+(function () {
+  var c = new URLSearchParams(location.search).get('c');
+  if (!c || !(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(c) || /^[A-Za-z0-9]{7}$/.test(c))) return;
+  var go = location.hostname === 'staging.tandu.me' ? 'go-staging.tandu.me' : 'go.tandu.me';
+  var links = document.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('data-store')) { a.href = 'https://' + go + '/' + c + '/install'; continue; }
+    var h = a.getAttribute('href');
+    if (h.charAt(0) !== '/' || h.charAt(1) === '/') continue;
+    var u = new URL(h, location.origin);
+    u.searchParams.set('c', c);
+    a.setAttribute('href', u.pathname + u.search + u.hash);
+  }
+})();
+</script>
+</body>
+</html>

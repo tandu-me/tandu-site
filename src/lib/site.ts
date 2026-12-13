@@ -1,0 +1,43 @@
+// Languages, page paths and store links of the site.
+import he from '../text/he/site.json';
+import en from '../text/en/site.json';
+
+export type Lang = 'he' | 'en';
+export type PageKey = 'home' | 'how' | 'faq' | 'team' | 'manifest';
+
+export const text = { he, en } as const;
+
+// The path of each page in each language. The manifest is Hebrew only.
+export const paths: Record<PageKey, Record<Lang, string | null>> = {
+  home: { he: '/', en: '/en' },
+  how: { he: '/how-it-works', en: '/en/how-it-works' },
+  faq: { he: '/FAQ', en: '/en/FAQ' },
+  team: { he: '/the-team', en: '/en/the-team' },
+  manifest: { he: '/the-manifest', en: null },
+};
+
+// The menu, in reading order. The English menu has no manifest.
+export const menu: Record<Lang, PageKey[]> = {
+  he: ['home', 'how', 'faq', 'team'],
+  en: ['home', 'how', 'faq', 'team'],
+};
+
+export const other = (lang: Lang): Lang => (lang === 'he' ? 'en' : 'he');
+
+// The link of the language switch: the same page in the other language,
+// or that language's home when the page has no version in it.
+export const switchPath = (page: PageKey, lang: Lang) => paths[page][other(lang)] ?? paths.home[other(lang)]!;
+
+// The anchor of the closing install section, where each call to action goes.
+export const installHref = (lang: Lang) => `${paths.home[lang] === '/' ? '/' : paths.home[lang]}#install`;
+
+export const stores = {
+  play: 'https://play.google.com/store/apps/details?id=me.tandu.app',
+  apple: 'https://apps.apple.com/il/app/id6798930937',
+};
+
+export const social = {
+  facebook: 'https://www.facebook.com',
+  instagram: 'https://www.instagram.com/tandu_dating/',
+  tiktok: 'https://www.tiktok.com/@tandu_dating',
+};

@@ -1,0 +1,61 @@
+---
+// The footer: logo, copyright, social icons and the legal links.
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import facebook from '../icons/facebook.svg?raw';
+import instagram from '../icons/instagram.svg?raw';
+import tiktok from '../icons/tiktok.svg?raw';
+import { paths, social, text, type Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text[lang].footer;
+const nav = text[lang].nav;
+const icons = [
+  { key: 'facebook', svg: facebook, href: social.facebook, label: t.facebook },
+  { key: 'instagram', svg: instagram, href: social.instagram, label: t.instagram },
+  { key: 'tiktok', svg: tiktok, href: social.tiktok, label: t.tiktok },
+];
+---
+<footer class="ftr">
+  <div class="wrap box">
+    <a class="logo" href={paths.home[lang]} aria-label={nav.logo}><Image src={logo} alt="" widths={[240, 296, 472]} sizes="(min-width: 1024px) 148px, calc(120 * 100vw / 390)" /></a>
+    <p class="copy">{t.copyright}</p>
+    <ul class="social" aria-label={t.social}>
+      {icons.map((i) => <li class={i.key}><a href={i.href} target="_blank" rel="noopener" aria-label={i.label}><Fragment set:html={i.svg} /></a></li>)}
+    </ul>
+    <a class="legal privacy" href={t.privacyUrl} target="_blank" rel="noopener">{t.privacy}</a>
+    <a class="legal terms" href={t.termsUrl} target="_blank" rel="noopener">{t.terms}</a>
+  </div>
+</footer>
+
+<style>
+  .ftr { background: var(--navy); }
+  /* Phone and tablet: one centered column. */
+  .box { height: f(281); display: flex; flex-direction: column; align-items: center; }
+  .logo { margin-top: f(23); }
+  .logo img { width: u(120); height: auto; }
+  .copy { margin-top: f(13); font: 400 f(14)/1.35 var(--mono); }
+  .social { list-style: none; margin: f(15) 0 0; padding: 0; display: flex; gap: f(16); direction: ltr; }
+  .social a, .social :global(svg) { display: block; width: f(24); height: f(24); }
+  .legal { font: 400 f(14)/1.35 var(--mono); }
+  .privacy { margin-top: f(41); }
+  .terms { margin-top: f(12); }
+
+  /* Desktop: the Wix positions in the 1280 px grid, mirrored for English. */
+  @media (min-width: 1024px) {
+    .box { display: block; height: 110px; }
+    .box > * { position: absolute; margin: 0; }
+    .logo { inset-inline-start: 661px; top: 63px; }
+    .logo img { width: 148px; }
+    .copy { inset-inline-start: 410px; top: 83px; width: 303px; text-align: center; font-size: 14px; line-height: 18.9px; }
+    /* The icons keep one order in both languages (direction: ltr), so
+       they take physical sides. */
+    .social { right: 100px; top: 82px; gap: 16px; }
+    :global([dir='ltr']) .social { right: auto; left: 100px; }
+    .social a, .social :global(svg) { width: 24px; height: 24px; }
+    .legal { top: 45px; font-size: 14px; line-height: 18.9px; }
+    .privacy { inset-inline-start: 671px; }
+    .terms { inset-inline-start: 527px; }
+  }
+</style>

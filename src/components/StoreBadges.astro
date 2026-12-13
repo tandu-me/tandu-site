@@ -1,0 +1,24 @@
+---
+// The two store badges. The parent sets the sizes with the custom
+// properties --apple-w/h, --play-w/h and --gap. The install script points
+// each link (data-store) to the go host when the page has a campaign code.
+import { Image } from 'astro:assets';
+import play from '../assets/home/google-play.png';
+import apple from '../icons/app-store.svg?raw';
+import { stores, text, type Lang } from '../lib/site';
+
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls } = Astro.props;
+const t = text[lang].badges;
+---
+<div class:list={['badges', cls]}>
+  <a class="apple" href={stores.apple} data-store="apple" target="_blank" rel="noopener" aria-label={t.apple}><Fragment set:html={apple} /></a>
+  <a class="play" href={stores.play} data-store="play" target="_blank" rel="noopener"><Image src={play} alt={t.play} widths={[375]} sizes="378px" /></a>
+</div>
+
+<style>
+  .badges { display: flex; align-items: center; gap: var(--gap); }
+  .apple, .play { display: block; flex: none; }
+  .apple :global(svg) { width: var(--apple-w); height: var(--apple-h); }
+  .play img { width: var(--play-w); height: var(--play-h); object-fit: cover; }
+</style>
