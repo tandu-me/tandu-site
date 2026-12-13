@@ -70,6 +70,8 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
     background: var(--navy);
     padding: f(24) 0 f(40);
   }
+  /* No item shrinks when the sheet is taller than the window; it scrolls. */
+  .sheet > * { flex: none; }
   .mark img { width: f(62); height: auto; }
   .sheet ul { list-style: none; margin: f(33) 0 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: f(14); }
   .sheet a { font: 400 f(16)/f(21.6) var(--body); text-decoration: none; }
