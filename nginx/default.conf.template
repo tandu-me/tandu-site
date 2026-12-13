@@ -63,6 +63,17 @@ server {
     try_files /en/FAQ/index.html =404;
   }
 
+  # 7. The old privacy URLs: the matching-consent texts that users already
+  # accepted link to them (tandu-backend/legal/consent_matching).
+  location = /app-privacy.he.html {
+    add_header X-Robots-Tag $robots_tag always;
+    return 301 https://legal.tandu.me/privacy;
+  }
+  location = /app-privacy.en.html {
+    add_header X-Robots-Tag $robots_tag always;
+    return 301 https://legal.tandu.me/privacy?lang=en;
+  }
+
   # 1. A path with a file serves the file: /how-it-works serves
   # how-it-works/index.html. HTML pages are no-cache, so a deploy shows at
   # the next visit (a cheap 304 when nothing changed).

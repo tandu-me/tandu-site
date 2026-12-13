@@ -115,6 +115,10 @@ starts. nginx does the routing:
 6. On `staging.tandu.me` and on the `run.app` URLs of the two services,
    each answer has `X-Robots-Tag: noindex`, so search engines show only
    `tandu.me`.
+7. `/app-privacy.he.html` and `/app-privacy.en.html` answer 301 to the
+   privacy policy on `legal.tandu.me`. The matching-consent texts that
+   users accepted link to these old URLs
+   (`tandu-backend/legal/consent_matching`).
 
 The site sends a visitor to the go host and does not proxy: the go host
 sees the visitor's own address and user agent, which the sign-up match and

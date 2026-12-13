@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test the nginx routes of the image (SITE.md, "The server", rows 1-6).
+# Test the nginx routes of the image (SITE.md, "The server", rows 1-7).
 # Builds the image, runs it on port 19480 with GO_HOST=go.example.test,
 # checks each route, and removes the container at the end.
 set -uo pipefail
@@ -80,6 +80,10 @@ check $H /_astro/missing.js 404
 check staging.tandu.me / 200 "" "x-robots-tag: noindex"
 check staging.tandu.me /kan11 302 "https://$GO/kan11" "x-robots-tag: noindex"
 check staging.tandu.me /no/such/page 302 / "x-robots-tag: noindex"
+
+# 7. The old privacy URLs go to the legal pages.
+check $H /app-privacy.he.html 301 https://legal.tandu.me/privacy
+check $H /app-privacy.en.html 301 "https://legal.tandu.me/privacy?lang=en"
 
 # Cache and gzip.
 asset=$(curl -s -H "Host: $H" "http://localhost:$PORT/" | grep -o '/_astro/[^"]*\.css' | head -1)
