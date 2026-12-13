@@ -1,10 +1,13 @@
 ---
 // The header. Desktop: logo, menu, language switch and (Hebrew only) the
 // manifest pill. Phone and tablet: logo and a menu button that opens the
-// menu with the language switch.
+// Wix menu sheet: full screen, the mark, the pages, the manifest pill, then
+// the language switch. The menu button becomes the X while the sheet is open.
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/logo.png';
+import mark from '../assets/brand/icon.png';
 import burger from '../icons/burger.svg?raw';
+import close from '../icons/close.svg?raw';
 import { menu, paths, switchPath, text, other, type Lang, type PageKey } from '../lib/site';
 
 interface Props { lang: Lang; page: PageKey }
@@ -27,13 +30,14 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
       <a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a>
     </nav>
     <details class="mob burger">
-      <summary aria-label={t.menu}><Fragment set:html={burger} /></summary>
+      <summary aria-label={t.menu}><span class="open"><Fragment set:html={burger} /></span><span class="shut"><Fragment set:html={close} /></span></summary>
       <nav class="sheet" aria-label={t.main}>
+        <a class="mark" href={paths.home[lang]} aria-label={t.logo}><Image src={mark} alt="" width={62} densities={[1, 2, 3]} loading="eager" /></a>
         <ul>
           {items.map((i) => <li><a href={i.href} aria-current={i.key === page ? 'page' : undefined}>{i.label}</a></li>)}
-          {manifest && <li><a href={manifest.href} aria-current={page === 'manifest' ? 'page' : undefined}>{manifest.label}</a></li>}
-          <li><a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a></li>
         </ul>
+        {manifest && <a class="mpill" href={manifest.href} aria-current={page === 'manifest' ? 'page' : undefined}>{manifest.label}</a>}
+        <a class="switch" href={sw.href} hreflang={sw.lang} lang={sw.lang} title={sw.title}>{sw.label}</a>
       </nav>
     </details>
   </div>
@@ -48,20 +52,35 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
   :global([dir='ltr']) .logo { order: 0; margin-inline-start: u(45); margin-inline-end: auto; }
   :global([dir='ltr']) .burger { inset-inline-start: auto; inset-inline-end: u(37); }
 
-  /* Phone and tablet menu. */
+  /* Phone and tablet menu: the Wix sheet, measured at 390 px. */
   .burger { order: 2; position: absolute; inset-inline-start: u(37); top: f(5); }
-  .burger summary { list-style: none; cursor: pointer; width: f(42); height: f(48); display: flex; align-items: center; }
+  .burger summary { list-style: none; cursor: pointer; width: f(42); height: f(48); display: flex; align-items: center; justify-content: center; }
   .burger summary::-webkit-details-marker { display: none; }
-  .burger summary :global(svg) { width: f(42); height: f(42); fill: var(--text); }
+  .burger summary :global(svg) { fill: var(--text); }
+  .burger .open :global(svg) { width: f(42); height: f(42); }
+  .burger .shut { display: none; }
+  .burger .shut :global(svg) { width: f(24); height: f(24); }
+  /* Open: the button is the X at the top right of the sheet. */
+  .burger[open] summary { position: fixed; z-index: 30; inset: 0 0 auto auto; width: f(46); height: f(46); }
+  .burger[open] .open { display: none; }
+  .burger[open] .shut { display: block; }
   .sheet {
-    position: fixed; inset: f(70) 0 0 0; z-index: 20;
+    position: fixed; inset: 0; z-index: 20; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center;
     background: var(--navy);
-    padding-top: f(40);
+    padding: f(24) 0 f(40);
   }
-  .sheet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: f(28); }
-  .sheet a { font: 400 f(24)/1.35 var(--body); text-decoration: none; }
-  .sheet a[aria-current='page'] { text-decoration: underline; text-underline-offset: f(6); }
-  .sheet .switch { color: var(--teal); }
+  .mark img { width: f(62); height: auto; }
+  .sheet ul { list-style: none; margin: f(33) 0 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: f(14); }
+  .sheet a { font: 400 f(16)/f(21.6) var(--body); text-decoration: none; }
+  .sheet ul a[aria-current='page'] { text-decoration: underline; text-underline-offset: f(3); }
+  .mpill {
+    display: flex; align-items: center; justify-content: center;
+    width: u(185); height: f(47); margin-top: f(100);
+    border-radius: 100px; background: var(--teal); color: var(--navy) !important;
+  }
+  .sheet .switch { color: var(--teal); margin-top: f(28); }
+  .sheet ul + .switch { margin-top: f(97); }
 
   @media (min-width: 1024px) {
     .bar { height: 102px; }
