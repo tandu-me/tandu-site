@@ -43,6 +43,11 @@ const icons = [
   .privacy { margin-top: f(41); }
   .terms { margin-top: f(12); }
 
+  /* Tablet: Wix leaves 5-9 px more space under the links. */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .box { height: calc(f(281) + 7px); }
+  }
+
   /* Desktop: the Wix positions in the 1280 px grid, mirrored for English. */
   @media (min-width: 1024px) {
     .box { display: block; height: 110px; }
