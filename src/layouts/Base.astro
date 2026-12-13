@@ -63,7 +63,7 @@ const og = await getImage({ src: ogImage, format: 'png' });
 (function () {
   var c = new URLSearchParams(location.search).get('c');
   if (!c || !(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(c) || /^[A-Za-z0-9]{7}$/.test(c))) return;
-  var go = location.hostname === 'staging.tandu.me' ? 'go-staging.tandu.me' : 'go.tandu.me';
+  var go = location.hostname.indexOf('tandu-site-staging-') === 0 ? 'go-staging.tandu.me' : 'go.tandu.me';
   var links = document.querySelectorAll('a[href]');
   for (var i = 0; i < links.length; i++) {
     var a = links[i];

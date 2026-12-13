@@ -92,7 +92,7 @@ backend owns codes. The site therefore has no server code of its own.
   the page. When the URL has `?c=<code>` and the code has the form of a
   code, it points each install button to `<go host>/<code>/install`. The
   script takes the go host from the page's host: `go-staging.tandu.me` on
-  `staging.tandu.me`, else `go.tandu.me`.
+  the `run.app` URL of `tandu-site-staging`, else `go.tandu.me`.
 - **Search.** Each page has its title, description, the share image
   (`og:image`), a canonical URL on `https://tandu.me` and the `hreflang`
   pair of its other language. The build writes `sitemap.xml` and
@@ -121,9 +121,8 @@ starts. nginx does the routing:
    back to the homepage the same way.
 5. Any other path with no file answers 302 to the homepage of its
    language.
-6. On `staging.tandu.me` and on the `run.app` URLs of the two services,
-   each answer has `X-Robots-Tag: noindex`, so search engines show only
-   `tandu.me`.
+6. On the `run.app` URLs of the two services, each answer has
+   `X-Robots-Tag: noindex`, so search engines show only `tandu.me`.
 7. `/app-privacy.he.html` and `/app-privacy.en.html` answer 301 to the
    privacy policy on `legal.tandu.me`. The matching-consent texts that
    users accepted link to these old URLs
@@ -143,12 +142,12 @@ HTML pages are `no-cache`. nginx compresses text with gzip.
 | Cloud Run service | `tandu-site-staging` in `tandu-staging` | `tandu-site` in `tandu-prod` |
 | Region | `europe-west1` | `europe-west1` |
 | Runs as | `tandu-run@tandu-staging` | `tandu-run@tandu-prod` |
-| Hosts | `staging.tandu.me` | `tandu.me`, `www.tandu.me` |
+| Hosts | its `run.app` URL only | `tandu.me`, `www.tandu.me` |
 | `GO_HOST` | `go-staging.tandu.me` | `go.tandu.me` |
 
-The hosts are Cloud Run domain mappings. DNS is at Dynadot: the apex has
-Google's A and AAAA records, and `www` and `staging` are CNAMEs to
-`ghs.googlehosted.com`. The region is the closest one to Israel that has
+The prod hosts are Cloud Run domain mappings. DNS is at Dynadot: the apex
+has Google's A and AAAA records, and `www` is a CNAME to
+`ghs.googlehosted.com`. Staging has no tandu.me host: it does not need one. The region is the closest one to Israel that has
 domain mappings: a visit from Israel to `europe-west1` is about a third of
 the time to `us-west1`, where the backend is. One image serves staging and
 prod; `GO_HOST` is an env var of the service, which nginx reads at start.

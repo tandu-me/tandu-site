@@ -77,9 +77,9 @@ check $H /missing.png 302 /
 check $H /en/no/such/page 302 /en
 check $H /_astro/missing.js 404
 # 6. Staging has noindex on every answer; prod has none (checked above).
-check staging.tandu.me / 200 "" "x-robots-tag: noindex"
-check staging.tandu.me /kan11 302 "https://$GO/kan11" "x-robots-tag: noindex"
-check staging.tandu.me /no/such/page 302 / "x-robots-tag: noindex"
+check tandu-site-staging-858568617029.europe-west1.run.app / 200 "" "x-robots-tag: noindex"
+check tandu-site-staging-858568617029.europe-west1.run.app /kan11 302 "https://$GO/kan11" "x-robots-tag: noindex"
+check tandu-site-staging-858568617029.europe-west1.run.app /no/such/page 302 / "x-robots-tag: noindex"
 
 # 7. The old privacy URLs go to the legal pages.
 check $H /app-privacy.he.html 301 https://legal.tandu.me/privacy

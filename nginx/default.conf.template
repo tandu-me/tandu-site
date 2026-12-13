@@ -1,12 +1,11 @@
 # The site's routes (SITE.md, "The server"). envsubst fills PORT and GO_HOST
 # when the container starts; every other $name is nginx's own.
 
-# 6. Search engines must not show staging. The host check covers
-# staging.tandu.me and the run.app URLs of both services (prod has its
-# canonical URL on tandu.me). An empty value sends no header.
+# 6. Search engines must not show staging. The host check covers the run.app
+# URLs of both services (prod has its canonical URL on tandu.me). An empty
+# value sends no header.
 map $host $robots_tag {
   default            "";
-  staging.tandu.me   "noindex";
   ~\.run\.app$       "noindex";
 }
 
