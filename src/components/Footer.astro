@@ -34,8 +34,9 @@ const icons = [
   /* Phone and tablet: one centered column. */
   .box { height: f(281); display: flex; flex-direction: column; align-items: center; }
   .logo { margin-top: f(23); }
-  .logo img { width: u(120); height: auto; }
-  .copy { margin-top: f(13); font: 400 f(14)/1.35 var(--mono); }
+  .logo img { width: u(120); height: u(34); object-fit: contain; }
+  /* Wix sets these lines LTR, so the year sits on the left in Hebrew too. */
+  .copy { margin-top: f(13); font: 400 f(14)/1.35 var(--mono); direction: ltr; }
   .social { list-style: none; margin: f(15) 0 0; padding: 0; display: flex; gap: f(16); direction: ltr; }
   .social a, .social :global(svg) { display: block; width: f(24); height: f(24); }
   .legal { font: 400 f(14)/1.35 var(--mono); }
@@ -47,12 +48,14 @@ const icons = [
     .box { display: block; height: 110px; }
     .box > * { position: absolute; margin: 0; }
     .logo { inset-inline-start: 661px; top: 63px; }
-    .logo img { width: 148px; }
-    .copy { inset-inline-start: 410px; top: 83px; width: 303px; text-align: center; font-size: 14px; line-height: 18.9px; }
+    .logo img { width: 148px; height: 47px; }
+    /* The copyright is direction: ltr, so it takes physical sides too. */
+    .copy { right: 410px; top: 83px; width: 303px; text-align: center; font-size: 14px; line-height: 18.9px; }
     /* The icons keep one order in both languages (direction: ltr), so
        they take physical sides. */
     .social { right: 100px; top: 82px; gap: 16px; }
     :global([dir='ltr']) .social { right: auto; left: 100px; }
+    :global([dir='ltr']) .copy { right: auto; left: 410px; }
     .social a, .social :global(svg) { width: 24px; height: 24px; }
     .legal { top: 45px; font-size: 14px; line-height: 18.9px; }
     .privacy { inset-inline-start: 671px; }

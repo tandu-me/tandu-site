@@ -48,18 +48,18 @@
   },
   "home": {
     "title": "Fall in love here",
-    "intro": "We got used to scrolling through hundreds of profiles, going on dates that were bound to fail, and making bad choices. You can leave that behind. On Tandu, a dating app for serious relationships, you get a personal AI matchmaker who gets to know you, searches for you, and stays with you all the way to a relationship.",
+    "intro": "We got used to endless profiles, dates that were bound to fail, and bad choices. You can leave that behind. On Tandu, a dating app for serious relationships, your personal AI matchmaker gets to know you, searches for you, and stays with you all the way to a relationship.",
     "download": "Download the app and get started:",
     "changeTitle": "The change you've been waiting for",
     "points": [
       {
-        "title": "She has opinions. And good advice when you need it",
-        "text": "She tells you the things that aren't easy to hear, too. Sometimes she'll encourage you to give someone another chance; sometimes she'll help you see why something isn't working.",
+        "title": "She has opinions, and good advice",
+        "text": "She'll tell you hard truths. She may push you to give someone another chance, or show you why it isn't working.",
         "alt": "A chat with the matchmaker in the app: she helps make sense of a date that didn't work out"
       },
       {
         "title": "She gets to know you",
-        "text": "Your matchmaker learns from what you tell her, from the matches you liked and didn't, and from how your dates went. Over time, she understands you better and better.",
+        "text": "She learns from what you tell her, the matches you liked or didn't, and your dates. Over time, she gets you better.",
         "alt": "A chat with the matchmaker in the app: she asks what matters to you"
       },
       {
@@ -80,10 +80,22 @@
     "typing": "Typing",
     "label": "A sample chat with Rona, the matchmaker in the app",
     "rows": [
-      { "from": "her", "text": "I found someone I think you should meet." },
-      { "from": "me", "text": "Why? What's special about him?" },
-      { "from": "her", "text": "Because I've got you figured out 😎 You say you're drawn to old-school men, but honestly you fall for men who are in touch with their feelings, and he's exactly that." },
-      { "from": "me", "text": "You've got me curious 👀" }
+      {
+        "from": "her",
+        "text": "I found someone I think you should meet."
+      },
+      {
+        "from": "me",
+        "text": "Why? What's special about him?"
+      },
+      {
+        "from": "her",
+        "text": "Because I've got you figured out 😎 You say you're drawn to old-school men, but honestly you fall for men who are in touch with their feelings, and he's exactly that."
+      },
+      {
+        "from": "me",
+        "text": "You've got me curious 👀"
+      }
     ]
   },
   "how": {
@@ -107,6 +119,10 @@
     "whatsapp": "WhatsApp",
     "matchmakersTitle": "Tandu's matchmakers",
     "matchmakersText": "Tandu's matchmakers were made to understand people. They grew out of years of conversations, dates, matches, letdowns and love stories. They learned that age, height and what a profile says are not enough to understand who can really be right for whom. They're built on AI, so they're independent and smart, and they're always happy to tell you where it may be worth holding firm, where you can let go, and why the right person sometimes doesn't look like what you imagined. They learn from every conversation and every date, and they have one goal: to help you find a relationship in a way that's a little smarter, more personal and more human.",
-    "matchmakers": ["Aviva, a Tandu matchmaker", "Shira, a Tandu matchmaker", "Maya, a Tandu matchmaker"]
+    "matchmakers": [
+      "Aviva, a Tandu matchmaker",
+      "Shira, a Tandu matchmaker",
+      "Maya, a Tandu matchmaker"
+    ]
   }
 }

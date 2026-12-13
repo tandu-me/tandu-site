@@ -79,18 +79,18 @@ const shots = [shot1, shot2, shot3];
   .c2 { margin-top: f(34); }
   .col h3 { color: var(--orange); font-size: f(18); line-height: 1.1; }
   .col p { margin-top: f(12); font-size: f(16); line-height: 1.35; }
-  .col img { margin-top: f(32); width: u(227); height: auto; }
+  .col img { margin-top: f(32); width: u(227); height: u(478); object-fit: cover; }
   .change .cta { margin-top: f(49); }
 
   .cream { background: var(--cream); color: var(--ink); }
-  .cream h2 { display: flex; align-items: center; justify-content: center; min-height: f(172); padding: 0 u(24); font-size: f(28); line-height: 1.1; text-align: center; }
+  .cream h2 { min-height: f(172); padding: f(34) u(24) 0; font-size: f(28); line-height: 1.1; text-align: center; white-space: pre-wrap; }
 
-  .closing-in { display: flex; flex-direction: column; align-items: center; height: f(271); padding: f(41) u(24) 0; text-align: center; }
+  .closing-in { display: flex; flex-direction: column; align-items: center; padding: f(41) u(24) f(46); text-align: center; }
   .closing h2 { font-size: f(28); line-height: 1; }
-  .closing p { position: absolute; top: f(111); inset-inline: u(24); font-size: f(18); line-height: 1.35; }
+  .closing p { margin-top: f(14); font-size: f(18); line-height: 1.35; }
   .closing-in :global(.closing-badges) {
-    position: absolute; top: f(167); left: 0; right: 0; justify-content: center;
-    padding-inline: u(24) u(12);
+    margin-top: f(32); justify-content: center;
+    align-self: stretch; margin-inline-end: u(-12);
     --apple-w: u(156); --apple-h: u(52); --play-w: u(190); --play-h: u(58); --gap: u(8);
   }
 
@@ -119,16 +119,16 @@ const shots = [shot1, shot2, shot3];
     .col { position: relative; width: 383px; height: 604px; margin: 0; }
     .col h3 { font-size: 20px; line-height: 22px; }
     .col p { margin-top: 16px; width: 303px; font-size: 16px; line-height: 21.6px; }
-    .col img { position: absolute; top: 121px; width: 231px; margin: 0; }
+    .col img { position: absolute; top: 121px; width: 231px; height: 483px; margin: 0; }
     .change .cta { position: absolute; top: 854px; left: 0; right: 0; margin: 0 auto; }
 
-    .cream h2 { min-height: 252px; max-width: 896px; margin: 0 auto; padding: 0; font-size: 52.6px; line-height: 57.9px; }
+    .cream h2 { min-height: 252px; max-width: 896px; margin: 0 auto; padding: 63px 0 0; font-size: 52.6px; line-height: 57.9px; }
 
-    .closing-in { height: 366px; padding-top: 81px; }
+    .closing-in { display: block; height: 366px; padding: 81px 0 0; }
+    .closing p { position: absolute; top: 145px; inset-inline: 0; margin: 0; font-size: 20px; line-height: 27px; }
     .closing h2 { font-size: 48px; }
-    .closing p { top: 145px; inset-inline: 0; font-size: 20px; line-height: 27px; }
     .closing-in :global(.closing-badges) {
-      top: 218px; padding: 0;
+      position: absolute; top: 218px; left: 0; right: 0; margin: 0; padding: 0;
       --apple-w: 183px; --apple-h: 61px; --play-w: 220px; --play-h: 67px; --gap: 21px;
     }
   }

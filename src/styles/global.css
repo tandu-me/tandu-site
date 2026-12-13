@@ -16,7 +16,9 @@
   --ink: #1a1712;
   --display: 'Rubik', sans-serif;
   --body: 'Assistant', sans-serif;
-  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  /* IBM Plex Mono has no Hebrew. Wix gives no fallback, so Hebrew letters
+     render in the browser's default serif; this stack keeps that look. */
+  --mono: 'IBM Plex Mono', 'Times New Roman', serif;
   --u: calc(100vw / 390);
   --f: var(--u);
   color-scheme: dark;
