@@ -99,7 +99,6 @@ const bg = await getImage({ src: chatBg, format: 'webp' });
     max-width: 80%; color: var(--text-bright);
     font-size: 16px; line-height: 24px;
     opacity: 0; transform: translateY(12px);
-    animation: 9.25s ease-in-out infinite;
   }
   /* The near-square corner sits on the speaker's side, at the bottom. */
   .from-her .bubble {
@@ -119,19 +118,20 @@ const bg = await getImage({ src: chatBg, format: 'webp' });
     background: var(--bubble-other);
     border-radius: 14px; border-end-start-radius: 1px;
     opacity: 0; pointer-events: none;
-    animation: 9.25s linear infinite;
   }
   .typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--text); animation: wave 1.2s ease-in-out infinite; }
   .typing span:nth-child(2) { animation-delay: 0.15s; }
   .typing span:nth-child(3) { animation-delay: 0.3s; }
   .fade { height: 34px; flex: none; background: linear-gradient(to bottom, rgba(18, 20, 31, 0), var(--bg)); }
 
-  .r0 .bubble { animation-name: show0; }
-  .r1 .bubble { animation-name: show1; }
-  .r2 .bubble { animation-name: show2; }
-  .r3 .bubble { animation-name: show3; }
-  .t0 { animation-name: dots0; }
-  .t2 { animation-name: dots2; }
+  /* Each rule names its keyframes in the full shorthand: the build drops a
+     shorthand with no name, which left every bubble at 0 s. */
+  .r0 .bubble { animation: show0 9.25s ease-in-out infinite; }
+  .r1 .bubble { animation: show1 9.25s ease-in-out infinite; }
+  .r2 .bubble { animation: show2 9.25s ease-in-out infinite; }
+  .r3 .bubble { animation: show3 9.25s ease-in-out infinite; }
+  .t0 { animation: dots0 9.25s linear infinite; }
+  .t2 { animation: dots2 9.25s linear infinite; }
   .typing-word { animation: word 9.25s step-end infinite; opacity: 0; }
   .listening { animation: listen 9.25s step-end infinite; }
 
@@ -152,7 +152,7 @@ const bg = await getImage({ src: chatBg, format: 'webp' });
 
   @media (max-width: 420px) { .phone { border-radius: 40px 40px 0 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .glow, .typing span, .bubble, .typing, .typing-word, .listening { animation: none; }
+    .glow, .typing span, .row .bubble, .row .typing, .typing-word, .listening { animation: none; }
     .bubble { opacity: 1; transform: none; }
     .typing, .typing-word { opacity: 0; }
     .listening { opacity: 1; }
