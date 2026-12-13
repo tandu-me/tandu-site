@@ -79,6 +79,12 @@ backend owns codes. The site therefore has no server code of its own.
   in the repo. No request goes to Google Fonts.
 - **The two animations** (the home hero, the matchmakers on the team page)
   are the Wix HTML embeds, as components in the repo.
+- **The desktop layout scales with the window**, as on Wix. The design is
+  1280 px wide. From 1024 px, a build step changes each px size in a
+  desktop rule to a part of the window width (`--d`, in
+  `src/styles/global.css`), so a 1080 px window shows the same layout as
+  1280 px, smaller. The phone layout (to 767 px) and the tablet layout (768
+  to 1023 px) have their own sizes.
 - **The install-button script** is the one script on the site, inline in
   the page. When the URL has `?c=<code>` and the code has the form of a
   code, it points each install button to `<go host>/<code>/install`. The

@@ -21,13 +21,18 @@
   --mono: 'IBM Plex Mono', 'Times New Roman', serif;
   --u: calc(100vw / 390);
   --f: var(--u);
+  --p: 1px;
   color-scheme: dark;
 }
 @media (min-width: 768px) {
   :root { --f: calc(min(100vw, 700px) / 390); }
 }
 @media (min-width: 1024px) {
-  :root { --u: 1px; --f: 1px; }
+  /* Desktop: --d is one px of the 1280 px design (astro.config.mjs scales
+     each px value of a desktop block by it). The body is the size container,
+     so a scrollbar does not count in the width, as 100vw would. */
+  :root { --d: calc(100cqw / 1280); --u: 1px; --f: 1px; --p: var(--d); }
+  body { container-type: inline-size; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -47,8 +52,10 @@ h1, h2, h3, h5 { font-family: var(--display); font-weight: 700; }
 a { color: inherit; }
 img, svg { display: block; }
 
-/* The 1280 px desktop grid, centered on wider screens. */
-.wrap { position: relative; width: 100%; max-width: 1280px; margin-inline: auto; }
+/* The 1280 px desktop grid. On desktop it scales with the window, so it is
+   always the full width. */
+.wrap { position: relative; width: 100%; margin-inline: auto; }
+@media (min-width: 1024px) { .wrap { max-width: 1280px; } }
 
 /* Phone and tablet only, desktop only. */
 @media (max-width: 1023px) { .desk { display: none !important; } }
