@@ -1,0 +1,73 @@
+@import './fonts.css';
+
+/* Colors and layout units of the Wix design.
+   Breakpoints follow Wix: phone up to 767 px, tablet 768-1023 px (the phone
+   layout, scaled up), desktop from 1024 px (the 1280 px layout).
+   In the phone layout each number is a px value of the 390 px design:
+   u(N) for widths, sides and images, f(N) for type and vertical space.
+   astro.config.mjs turns u(N) into calc(N * var(--u)). */
+:root {
+  --navy: #161b2e;
+  --hero: #1d2338;
+  --text: #ece6da;
+  --orange: #e4a45c;
+  --teal: #8fb3ae;
+  --cream: #f4eee4;
+  --ink: #1a1712;
+  --display: 'Rubik', sans-serif;
+  --body: 'Assistant', sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --u: calc(100vw / 390);
+  --f: var(--u);
+  color-scheme: dark;
+}
+@media (min-width: 768px) {
+  :root { --f: calc(min(100vw, 700px) / 390); }
+}
+@media (min-width: 1024px) {
+  :root { --u: 1px; --f: 1px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4, h5, p { margin: 0; font-weight: inherit; }
+h1, h2, h3, h5 { font-family: var(--display); font-weight: 700; }
+a { color: inherit; }
+img, svg { display: block; }
+
+/* The 1280 px desktop grid, centered on wider screens. */
+.wrap { position: relative; width: 100%; max-width: 1280px; margin-inline: auto; }
+
+/* Phone and tablet only, desktop only. */
+@media (max-width: 1023px) { .desk { display: none !important; } }
+@media (min-width: 1024px) { .mob { display: none !important; } }
+
+/* The orange call-to-action button. */
+.cta {
+  display: flex; align-items: center; justify-content: center;
+  margin-inline: auto;
+  width: u(246); height: f(47);
+  border-radius: f(40);
+  background: var(--orange);
+  color: var(--navy);
+  font: 400 f(16)/1.35 var(--body);
+  text-decoration: none;
+}
+@media (min-width: 1024px) {
+  .cta { width: 276px; height: 46px; border-radius: 40px; font-size: 16px; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}

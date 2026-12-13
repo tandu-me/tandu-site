@@ -11,7 +11,7 @@
     "wix:capture": "node tests/capture-wix.mjs"
   },
   "dependencies": {
-    "astro": "7.4.14"
+    "astro": "7.4.1"
   },
   "devDependencies": {
     "@fontsource/assistant": "5.3.1",
