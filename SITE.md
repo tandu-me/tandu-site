@@ -97,7 +97,12 @@ backend owns codes. The site therefore has no server code of its own.
   (`og:image`), a canonical URL on `https://tandu.me` and the `hreflang`
   pair of its other language. The build writes `sitemap.xml` and
   `robots.txt`. The home page keeps the `google-site-verification` tag of
-  the Wix site, so Search Console keeps the property.
+  the Wix site, so Search Console keeps the property. The Hebrew home title
+  and description say "שידוכים", the word people search with. Each home
+  page has JSON-LD (`src/layouts/Base.astro`): `WebSite` (the site name
+  טנדו, also Tandu), `Organization` (the logo, and `sameAs` with Instagram,
+  TikTok and the two store pages) and `MobileApplication`.
+  `tests/search.spec.mjs` checks it.
 - **No analytics script.** Visits show in the request logs of the service.
   Campaign visits count in the backend (`tandu-backend/CAMPAIGNS.md`).
 

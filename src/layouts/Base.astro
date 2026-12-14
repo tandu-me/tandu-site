@@ -5,7 +5,7 @@ import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { paths, text, type Lang, type PageKey } from '../lib/site';
+import { paths, stores, social, text, type Lang, type PageKey } from '../lib/site';
 import icon from '../assets/brand/icon.png';
 import ogImage from '../assets/brand/og-image.png';
 
@@ -20,6 +20,30 @@ const pair = paths[page];
 const favicon = await getImage({ src: icon, width: 32, height: 32, fit: 'contain', format: 'png' });
 const touch = await getImage({ src: icon, width: 180, height: 180, fit: 'contain', format: 'png' });
 const og = await getImage({ src: ogImage, format: 'png' });
+// Structured data on the home pages: Google takes the site name, the company
+// and the app from it (SITE.md "Search"). The Facebook link of the footer is
+// not a profile, so it is not in sameAs.
+const logo = await getImage({ src: icon, width: 256, height: 256, fit: 'contain', format: 'png' });
+const home = url(paths.home[lang]!);
+const jsonLd = page === 'home' && JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${site}/#website`, name: 'טנדו', alternateName: ['Tandu', 'tandu'], url: site, inLanguage: lang, publisher: { '@id': `${site}/#organization` } },
+    {
+      '@type': 'Organization', '@id': `${site}/#organization`, name: 'טנדו', alternateName: 'Tandu',
+      legalName: 'TANDU ME LTD', url: site, logo: site + logo.src,
+      sameAs: [social.instagram, social.tiktok, stores.play, stores.apple],
+    },
+    {
+      '@type': 'MobileApplication', '@id': `${site}/#app`, name: 'טנדו', alternateName: 'Tandu',
+      description: meta.description, url: home, image: site + logo.src,
+      operatingSystem: 'Android, iOS', applicationCategory: 'LifestyleApplication',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'ILS' },
+      sameAs: [stores.play, stores.apple],
+      publisher: { '@id': `${site}/#organization` },
+    },
+  ],
+});
 ---
 <!doctype html>
 <html lang={lang} dir={lang === 'he' ? 'rtl' : 'ltr'}>
@@ -49,6 +73,7 @@ const og = await getImage({ src: ogImage, format: 'png' });
 <meta name="twitter:image" content={site + og.src}>
 {lang === 'he' && page === 'home' && <meta name="google-site-verification" content="V90c2mpDkJgEmZMeDRghTvuA0aMzkLYD5FoUAC9ULtU">}
 <meta name="theme-color" content="#161b2e">
+{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
 </head>
 <body>
 <Header lang={lang} page={page} />

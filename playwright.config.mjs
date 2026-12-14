@@ -1,4 +1,4 @@
-// The browser step of the gate: screens.spec.mjs and layout.spec.mjs
+// The browser step of the gate: screens, layout and search (tests/*.spec.mjs)
 // (tests/gate.mjs starts the server of dist/ on port 19404 before it runs this).
 import { defineConfig } from '@playwright/test';
 
