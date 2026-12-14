@@ -21,8 +21,8 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, fit: 'contain
 const touch = await getImage({ src: icon, width: 180, height: 180, fit: 'contain', format: 'png' });
 const og = await getImage({ src: ogImage, format: 'png' });
 // Structured data on the home pages: Google takes the site name, the company
-// and the app from it (SITE.md "Search"). The Facebook link of the footer is
-// not a profile, so it is not in sameAs.
+// and the app from it (SITE.md "Search"). The company details are the same
+// as in the footer.
 const logo = await getImage({ src: icon, width: 256, height: 256, fit: 'contain', format: 'png' });
 const home = url(paths.home[lang]!);
 const jsonLd = page === 'home' && JSON.stringify({
@@ -32,6 +32,11 @@ const jsonLd = page === 'home' && JSON.stringify({
     {
       '@type': 'Organization', '@id': `${site}/#organization`, name: 'טנדו', alternateName: 'Tandu',
       legalName: 'TANDU ME LTD', url: site, logo: site + logo.src,
+      taxID: '517374344', identifier: '517374344', email: 'contact@tandu.me',
+      address: {
+        '@type': 'PostalAddress', streetAddress: '274 Klil HaHoresh', addressLocality: 'Nes Harim',
+        postalCode: '9988500', addressCountry: 'IL',
+      },
       sameAs: [social.instagram, social.tiktok, stores.play, stores.apple],
     },
     {

@@ -36,7 +36,11 @@ The site has the same pages, design and text as the Wix site it replaces.
 
 The footer has the privacy policy and the terms on `legal.tandu.me` (the
 English site links the English versions), Instagram (`tandu_dating`),
-TikTok (`@tandu_dating`) and a Facebook icon that goes to `facebook.com`.
+TikTok (`@tandu_dating`) and a line with the company details: the name
+(Tandu Me בע"מ / Tandu Me LTD), the company number, the address and
+`contact@tandu.me` as a mail link. Google Ads checks for this visible
+business identity. The site has no Facebook link, because Tandu has no
+Facebook page.
 
 ## Campaign links on the site
 
@@ -100,8 +104,9 @@ backend owns codes. The site therefore has no server code of its own.
   the Wix site, so Search Console keeps the property. The Hebrew home title
   and description say "שידוכים", the word people search with. Each home
   page has JSON-LD (`src/layouts/Base.astro`): `WebSite` (the site name
-  טנדו, also Tandu), `Organization` (the logo, and `sameAs` with Instagram,
-  TikTok and the two store pages) and `MobileApplication`.
+  טנדו, also Tandu), `Organization` (the logo, `sameAs` with Instagram,
+  TikTok and the two store pages, and the company number, address and email
+  of the footer) and `MobileApplication`.
   `tests/search.spec.mjs` checks it.
 - **No analytics script.** Visits show in the request logs of the service.
   Campaign visits count in the backend (`tandu-backend/CAMPAIGNS.md`).

@@ -1,8 +1,8 @@
 ---
-// The footer: logo, copyright, social icons and the legal links.
+// The footer: logo, copyright, social icons, the legal links and the
+// company details (name, company number, address, email).
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/logo.png';
-import facebook from '../icons/facebook.svg?raw';
 import instagram from '../icons/instagram.svg?raw';
 import tiktok from '../icons/tiktok.svg?raw';
 import { paths, social, text, type Lang } from '../lib/site';
@@ -12,7 +12,6 @@ const { lang } = Astro.props;
 const t = text[lang].footer;
 const nav = text[lang].nav;
 const icons = [
-  { key: 'facebook', svg: facebook, href: social.facebook, label: t.facebook },
   { key: 'instagram', svg: instagram, href: social.instagram, label: t.instagram },
   { key: 'tiktok', svg: tiktok, href: social.tiktok, label: t.tiktok },
 ];
@@ -26,13 +25,14 @@ const icons = [
     </ul>
     <a class="legal privacy" href={t.privacyUrl} target="_blank" rel="noopener">{t.privacy}</a>
     <a class="legal terms" href={t.termsUrl} target="_blank" rel="noopener">{t.terms}</a>
+    <p class="company">{t.company} · <a href={`mailto:${t.email}`} dir="ltr">{t.email}</a></p>
   </div>
 </footer>
 
 <style>
   .ftr { background: var(--navy); }
   /* Phone and tablet: one centered column. */
-  .box { height: f(281); display: flex; flex-direction: column; align-items: center; }
+  .box { height: f(345); display: flex; flex-direction: column; align-items: center; }
   .logo { margin-top: f(23); }
   .logo img { width: u(120); height: u(34); object-fit: contain; }
   /* Wix sets these lines LTR, so the year sits on the left in Hebrew too. */
@@ -42,15 +42,17 @@ const icons = [
   .legal { font: 400 f(14)/1.35 var(--mono); }
   .privacy { margin-top: f(41); }
   .terms { margin-top: f(12); }
+  .company { margin: f(24) 0 0; padding-inline: u(24); max-width: u(360); text-align: center; font: 400 f(12)/1.5 var(--mono); }
+  .company a { text-decoration: underline; }
 
   /* Tablet: Wix leaves 5-9 px more space under the links. */
   @media (min-width: 768px) and (max-width: 1023px) {
-    .box { height: calc(f(281) + 7px); }
+    .box { height: calc(f(345) + 7px); }
   }
 
   /* Desktop: the Wix positions in the 1280 px grid, mirrored for English. */
   @media (min-width: 1024px) {
-    .box { display: block; height: 110px; }
+    .box { display: block; height: 160px; }
     .box > * { position: absolute; margin: 0; }
     .logo { inset-inline-start: 661px; top: 63px; }
     .logo img { width: 148px; height: 47px; }
@@ -65,5 +67,6 @@ const icons = [
     .legal { top: 45px; font-size: 14px; line-height: 18.9px; }
     .privacy { inset-inline-start: 671px; }
     .terms { inset-inline-start: 527px; }
+    .company { inset-inline: 0; top: 124px; max-width: none; padding: 0; font-size: 12px; line-height: 16px; }
   }
 </style>

@@ -15,6 +15,7 @@ for (const path of ['/', '/en']) {
       expect.stringContaining('play.google.com'), expect.stringContaining('apps.apple.com'),
     ]));
     expect(org.sameAs.some((u) => /^https:\/\/www\.facebook\.com\/?$/.test(u))).toBe(false);
+    expect(org).toMatchObject({ taxID: '517374344', email: 'contact@tandu.me', address: { postalCode: '9988500', addressCountry: 'IL' } });
     const logo = await page.request.get(org.logo.replace('https://www.tandu.me', ''));
     expect(logo.ok()).toBe(true);
   });
@@ -39,3 +40,17 @@ test('the canonical address and the sitemap are on www.tandu.me', async ({ page 
   for (const loc of locs) expect(loc.startsWith('https://www.tandu.me')).toBe(true);
   expect(await (await page.request.get('/robots.txt')).text()).toContain('Sitemap: https://www.tandu.me/sitemap.xml');
 });
+
+// The footer names the company on every page: Google Ads checks for a
+// visible business identity (tandu-general#285).
+for (const [path, name] of [['/', 'Tandu Me בע"מ'], ['/en/FAQ', 'Tandu Me LTD'], ['/the-manifest', 'ח.פ. 517374344']]) {
+  test(`the footer of ${path} shows the company details`, async ({ page }) => {
+    await page.goto(path);
+    const company = page.locator('footer .company');
+    await expect(company).toContainText(name);
+    await expect(company).toContainText('517374344');
+    await expect(company).toContainText('9988500');
+    await expect(company.locator('a')).toHaveAttribute('href', 'mailto:contact@tandu.me');
+    await expect(page.locator('footer a[href*="facebook.com"]')).toHaveCount(0);
+  });
+}

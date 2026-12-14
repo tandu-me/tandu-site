@@ -46,7 +46,6 @@ export const stores = {
 };
 
 export const social = {
-  facebook: 'https://www.facebook.com',
   instagram: 'https://www.instagram.com/tandu_dating/',
   tiktok: 'https://www.tiktok.com/@tandu_dating',
 };
