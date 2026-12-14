@@ -15,7 +15,7 @@ for (const path of ['/', '/en']) {
       expect.stringContaining('play.google.com'), expect.stringContaining('apps.apple.com'),
     ]));
     expect(org.sameAs.some((u) => /^https:\/\/www\.facebook\.com\/?$/.test(u))).toBe(false);
-    const logo = await page.request.get(org.logo.replace('https://tandu.me', ''));
+    const logo = await page.request.get(org.logo.replace('https://www.tandu.me', ''));
     expect(logo.ok()).toBe(true);
   });
 }
@@ -28,4 +28,14 @@ test('the Hebrew home title says שידוכים', async ({ page }) => {
 test('other pages have no JSON-LD', async ({ page }) => {
   await page.goto('/FAQ');
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+});
+
+test('the canonical address and the sitemap are on www.tandu.me', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.tandu.me');
+  const sitemap = await (await page.request.get('/sitemap.xml')).text();
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(locs.length).toBeGreaterThan(0);
+  for (const loc of locs) expect(loc.startsWith('https://www.tandu.me')).toBe(true);
+  expect(await (await page.request.get('/robots.txt')).text()).toContain('Sitemap: https://www.tandu.me/sitemap.xml');
 });

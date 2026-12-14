@@ -7,6 +7,10 @@ export type PageKey = 'home' | 'how' | 'faq' | 'team' | 'manifest';
 
 export const text = { he, en } as const;
 
+// The main address of the site: www, as on Wix, where Google has the rank.
+// tandu.me answers 301 to it (SITE.md, "The server").
+export const origin = 'https://www.tandu.me';
+
 // The path of each page in each language. The manifest is Hebrew only.
 export const paths: Record<PageKey, Record<Lang, string | null>> = {
   home: { he: '/', en: '/en' },

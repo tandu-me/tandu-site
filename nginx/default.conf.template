@@ -2,7 +2,7 @@
 # when the container starts; every other $name is nginx's own.
 
 # 6. Search engines must not show staging. The host check covers the run.app
-# URLs of both services (prod has its canonical URL on tandu.me). An empty
+# URLs of both services (prod has its canonical URL on www.tandu.me). An empty
 # value sends no header.
 map $host $robots_tag {
   default            "";
@@ -18,11 +18,12 @@ map $request_uri $go_path {
   ~^/(?<s>[^/?.]+)/?(?<q>\?.*)?$     "$s$q";
 }
 
-# 3. www.tandu.me answers 301 to the same path on tandu.me.
+# 3. tandu.me answers 301 to the same path on www.tandu.me, the main address
+# (as on Wix, where Google has the rank).
 server {
   listen ${PORT};
-  server_name www.tandu.me;
-  return 301 https://tandu.me$request_uri;
+  server_name tandu.me;
+  return 301 https://www.tandu.me$request_uri;
 }
 
 server {

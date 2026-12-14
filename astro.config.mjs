@@ -32,7 +32,7 @@ const desktop = {
 };
 
 export default defineConfig({
-  site: 'https://tandu.me',
+  site: 'https://www.tandu.me',
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'directory', inlineStylesheets: 'never' },

@@ -53,7 +53,7 @@ check() {
   echo "ok   $host$path -> $code${got:+ $got}"
 }
 
-H=tandu.me
+H=www.tandu.me
 # 1. A path with a file serves the file.
 for p in / /how-it-works /FAQ /the-team /the-manifest /en /en/how-it-works /en/FAQ /en/the-team /robots.txt /sitemap.xml; do
   check $H "$p" 200
@@ -62,9 +62,11 @@ check $H /how-it-works/ 200
 # 2. The lower-case FAQ path.
 check $H /faq 200
 check $H /en/faq 200
-# 3. www answers 301 to the same path on tandu.me.
-check www.tandu.me /how-it-works 301 https://tandu.me/how-it-works
-check www.tandu.me "/kan11?utm_source=tv" 301 "https://tandu.me/kan11?utm_source=tv"
+# 3. tandu.me answers 301 to the same path on www.tandu.me.
+check tandu.me / 301 https://www.tandu.me/
+check tandu.me /how-it-works 301 https://www.tandu.me/how-it-works
+check tandu.me /sitemap.xml 301 https://www.tandu.me/sitemap.xml
+check tandu.me "/kan11?utm_source=tv" 301 "https://www.tandu.me/kan11?utm_source=tv"
 # 4. A campaign name or code goes to the go host, with its query.
 check $H /kan11 302 "https://$GO/kan11"
 check $H /kan11/ 302 "https://$GO/kan11"

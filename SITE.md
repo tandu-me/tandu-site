@@ -1,6 +1,6 @@
 # The marketing site
 
-`tandu.me` is the public site of Tandu: what Tandu is, how it works, who we
+`www.tandu.me` is the public site of Tandu: what Tandu is, how it works, who we
 are, and the way to the app stores. It is in code in this repo,
 `tandu-me/tandu-site`. A stream
 changes it like any other code, through an issue and a branch.
@@ -94,7 +94,7 @@ backend owns codes. The site therefore has no server code of its own.
   script takes the go host from the page's host: `go-staging.tandu.me` on
   the `run.app` URL of `tandu-site-staging`, else `go.tandu.me`.
 - **Search.** Each page has its title, description, the share image
-  (`og:image`), a canonical URL on `https://tandu.me` and the `hreflang`
+  (`og:image`), a canonical URL on `https://www.tandu.me` and the `hreflang`
   pair of its other language. The build writes `sitemap.xml` and
   `robots.txt`. The home page keeps the `google-site-verification` tag of
   the Wix site, so Search Console keeps the property. The Hebrew home title
@@ -116,7 +116,9 @@ starts. nginx does the routing:
 1. A path with a file serves the file. `/how-it-works` serves
    `how-it-works/index.html`.
 2. `/faq` and `/en/faq` serve the FAQ (Wix used `/FAQ`; both work).
-3. `www.tandu.me` answers 301 to the same path on `tandu.me`.
+3. `tandu.me` answers 301 to the same path on `www.tandu.me`. The main
+   address is `www`, as on Wix: Google has the rank of the site there
+   (the origin is `origin` in `src/lib/site.ts`).
 4. A path of one segment with no file (`/kan11`) answers 302 to
    `https://<GO_HOST>/kan11`. `/en/kan11` answers 302 to
    `https://<GO_HOST>/kan11/en`. The query of the link (`utm_*` and the
@@ -127,7 +129,7 @@ starts. nginx does the routing:
 5. Any other path with no file answers 302 to the homepage of its
    language.
 6. On the `run.app` URLs of the two services, each answer has
-   `X-Robots-Tag: noindex`, so search engines show only `tandu.me`.
+   `X-Robots-Tag: noindex`, so search engines show only `www.tandu.me`.
 7. `/app-privacy.he.html` and `/app-privacy.en.html` answer 301 to the
    privacy policy on `legal.tandu.me`. The matching-consent texts that
    users accepted link to these old URLs
@@ -147,12 +149,13 @@ HTML pages are `no-cache`. nginx compresses text with gzip.
 | Cloud Run service | `tandu-site-staging` in `tandu-staging` | `tandu-site` in `tandu-prod` |
 | Region | `europe-west1` | `europe-west1` |
 | Runs as | `tandu-run@tandu-staging` | `tandu-run@tandu-prod` |
-| Hosts | its `run.app` URL only | `tandu.me`, `www.tandu.me` |
+| Hosts | its `run.app` URL only | `www.tandu.me` (main), `tandu.me` |
 | `GO_HOST` | `go-staging.tandu.me` | `go.tandu.me` |
 
 The prod hosts are Cloud Run domain mappings. DNS is at Dynadot: the apex
 has Google's A and AAAA records, and `www` is a CNAME to
-`ghs.googlehosted.com`. Staging has no tandu.me host: it does not need one. The region is the closest one to Israel that has
+`ghs.googlehosted.com`. The domain mapping itself answers `http://` with a
+302 to `https://`, before nginx; the container cannot change it. Staging has no tandu.me host: it does not need one. The region is the closest one to Israel that has
 domain mappings: a visit from Israel to `europe-west1` is about a third of
 the time to `us-west1`, where the backend is. One image serves staging and
 prod; `GO_HOST` is an env var of the service, which nginx reads at start.

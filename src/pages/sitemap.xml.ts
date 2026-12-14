@@ -1,8 +1,6 @@
 // sitemap.xml: every page in each language, with its hreflang pair.
 import type { APIRoute } from 'astro';
-import { paths } from '../lib/site';
-
-const site = 'https://tandu.me';
+import { origin as site, paths } from '../lib/site';
 const url = (p: string) => site + (p === '/' ? '' : p);
 
 export const GET: APIRoute = () => {
