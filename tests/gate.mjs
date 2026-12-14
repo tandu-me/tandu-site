@@ -76,9 +76,9 @@ if (!screensOnly) {
   if (await run('bash', ['tests/routes.sh'])) fail('the nginx routes');
 }
 
-console.log(`\ngate 4/4: screenshots${update ? ' (update)' : ''}`);
+console.log(`\ngate 4/4: screenshots and layout${update ? ' (update)' : ''}`);
 const server = await serve(dist, 19404);
 const code = await run('npx', ['playwright', 'test', ...(update ? ['--update-snapshots'] : [])]);
 server.close();
-if (code) fail('the screenshots (the diffs are in test-results/)');
+if (code) fail('the screenshots or the layout (the diffs are in test-results/)');
 console.log('\ngate: all passed');

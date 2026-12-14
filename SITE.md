@@ -168,7 +168,9 @@ a promotion of the same image to prod with Asher's OK.
   tests the nginx routes in the image (each row of "The server"), and
   compares screenshots of each page at 390, 768 and 1280 px with the
   approved screenshots in `tests/screens/`. A change to the design updates
-  those screenshots in the same branch.
+  those screenshots in the same branch. `tests/layout.spec.mjs` checks
+  layout rules at widths between those three, such as the home hero chat:
+  the phone stops growing at 360 px, so its box stops at the 390 px height.
 - A new page at the top level (`/<path>`) also goes into the reserved
   names of the backend (`tandu-backend/CAMPAIGNS.md`, "As a named link"), in
   the same issue, so no code can take that name.

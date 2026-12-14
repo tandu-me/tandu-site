@@ -1,10 +1,10 @@
-// The screenshot step of the gate (tests/gate.mjs starts the server of dist/
-// on port 19404 before it runs this).
+// The browser step of the gate: screens.spec.mjs and layout.spec.mjs
+// (tests/gate.mjs starts the server of dist/ on port 19404 before it runs this).
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: 'screens.spec.mjs',
+  testMatch: '*.spec.mjs',
   outputDir: 'test-results',
   snapshotPathTemplate: 'tests/screens/{arg}{ext}',
   fullyParallel: true,
