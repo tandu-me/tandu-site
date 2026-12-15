@@ -6,3 +6,7 @@ tests/wix-reference/
 test-results/
 playwright-report/
 tests/screens-diff/
+
+# Crash dumps of a browser run in the container.
+/core
+*.core

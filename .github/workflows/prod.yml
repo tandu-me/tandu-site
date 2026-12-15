@@ -1,0 +1,128 @@
+# The prod deploy of the site from GitHub (SITE.md, "Delivery"). Eliana
+# starts it with `npm run site:promote` or `npm run site:rollback`
+# (ELIANA.md). It deploys an image that staging built from a commit of main;
+# it never builds. The Cloud Build promotion (cloudbuild-promote.yaml) stays
+# for the Tandu streams.
+#
+# It signs in to GCP as gh-site-promoter@tandu-shared, which can only deploy
+# the tandu-site service in tandu-prod and read tandu-site-staging.
+name: Prod
+run-name: Prod (${{ inputs.rollback && 'rollback' || 'promote' }}) by ${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: Deploy the prod deploy before the current one, not the image of staging.
+        type: boolean
+        default: false
+      include_others:
+        description: Also deploy commits of other people that staging has and prod does not.
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: prod
+  cancel-in-progress: false
+
+env:
+  REGION: europe-west1
+  PROD_PROJECT: tandu-prod
+  STAGING_PROJECT: tandu-staging
+  PROD_SERVICE: tandu-site
+  STAGING_SERVICE: tandu-site-staging
+  ARTIFACT_REPO: us-west1-docker.pkg.dev/tandu-shared/tandu/tandu-site
+  GO_HOST: go.tandu.me
+  STAGING_URL: https://tandu-site-staging-858568617029.europe-west1.run.app
+  PROD_URL: https://tandu-site-363093864741.europe-west1.run.app
+
+jobs:
+  prod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/670928344013/locations/global/workloadIdentityPools/github/providers/github-provider
+          service_account: gh-site-promoter@tandu-shared.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # The image to deploy, and the commits it adds to prod. Each prod
+      # deploy of the site has a tag prod/<UTC time> on its commit (this
+      # Action and tandu-general/scripts/promote-site.sh write them). A
+      # rollback takes the tag before the tag of the current deploy, so a
+      # second rollback goes one more deploy back.
+      - id: target
+        env:
+          ROLLBACK: ${{ inputs.rollback }}
+        run: |
+          set -euo pipefail
+          NOW=$(gcloud run services describe "$PROD_SERVICE" --region "$REGION" --project "$PROD_PROJECT" \
+            --format='value(spec.template.spec.containers[0].image)')
+          PROD_SHA=${NOW##*:}
+          if [ "$ROLLBACK" = true ]; then
+            SHA=$(git for-each-ref --sort=-refname --format='%(objectname) %(*objectname)' 'refs/tags/prod/' \
+              | awk -v now="$PROD_SHA" '{ s = $2 ? $2 : $1 } seen && s != now { print s; exit } s == now { seen = 1 }')
+            [ -n "$SHA" ] || { echo "::error::No prod deploy before $PROD_SHA in the prod/ tags."; exit 1; }
+            IMG="$ARTIFACT_REPO:$SHA"
+          else
+            ./scripts/smoke.sh "$STAGING_URL"
+            IMG=$(gcloud run services describe "$STAGING_SERVICE" --region "$REGION" --project "$STAGING_PROJECT" \
+              --format='value(spec.template.spec.containers[0].image)')
+            SHA=${IMG##*:}
+            [ "$SHA" != "$PROD_SHA" ] || { echo "::error::Prod already has the site of staging ($SHA)."; exit 1; }
+          fi
+          echo "image=$IMG" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "prod_sha=$PROD_SHA" >> "$GITHUB_OUTPUT"
+          echo "Prod now: $PROD_SHA"
+          echo "Deploy:   $SHA"
+
+      # A promotion sends every commit between prod and staging. A commit of
+      # another person may not have its staging check yet: stop, unless the
+      # person who started the run said to include them.
+      - if: ${{ !inputs.include_others && !inputs.rollback }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROD_SHA: ${{ steps.target.outputs.prod_sha }}
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          set -euo pipefail
+          others=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PROD_SHA...$SHA" --paginate \
+            --jq ".commits[] | select((.author.login // \"\") != \"$GITHUB_ACTOR\") | \"\(.sha[0:9]) \(.author.login // .commit.author.name): \(.commit.message | split(\"\n\")[0])\"")
+          if [ -n "$others" ]; then
+            echo "::error::Staging has commits of other people that prod does not have. Nothing was deployed."
+            echo "$others"
+            exit 1
+          fi
+
+      - name: Deploy
+        env:
+          IMG: ${{ steps.target.outputs.image }}
+        run: |
+          set -euo pipefail
+          gcloud run deploy "$PROD_SERVICE" --image "$IMG" \
+            --region "$REGION" --project "$PROD_PROJECT" --port 8080 \
+            --service-account "tandu-run@$PROD_PROJECT.iam.gserviceaccount.com" \
+            --set-env-vars "GO_HOST=$GO_HOST"
+
+      - name: Smoke
+        run: ./scripts/smoke.sh "$PROD_URL"
+
+      - name: Tag
+        env:
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          set -euo pipefail
+          TAG="prod/$(date -u +%Y-%m-%d-%H%M%S)"
+          git tag "$TAG" "$SHA"
+          git push origin "$TAG"

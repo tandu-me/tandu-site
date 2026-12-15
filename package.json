@@ -8,7 +8,10 @@
     "preview": "astro preview --port 19404",
     "gate": "node tests/gate.mjs",
     "screens:update": "node tests/gate.mjs --screens-only --update",
-    "wix:capture": "node tests/capture-wix.mjs"
+    "wix:capture": "node tests/capture-wix.mjs",
+    "site:publish": "node tools/publish.mjs",
+    "site:promote": "node tools/prod.mjs",
+    "site:rollback": "node tools/prod.mjs --rollback"
   },
   "dependencies": {
     "astro": "7.4.1"

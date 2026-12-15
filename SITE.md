@@ -171,16 +171,31 @@ var, so the image needs no setting for it and a prod host never gets it.
 
 The site follows `tandu-general/DELIVERY.md` like the console: a branch for
 each issue, `land` to `main`, a Cloud Build deploy of `main` to staging, and
-a promotion of the same image to prod with Asher's OK.
+a promotion of the same image to prod with Asher's OK. Eliana also changes
+the site with her own Claude, on `main`, and promotes it to prod herself
+(`ELIANA.md`; `tandu-general/DELIVERY.md`, "The site: Eliana's path").
 
 - `cloudbuild-staging.yaml` runs on the `site-staging` trigger for each push
   to `main`: it builds the image, deploys it to `tandu-site-staging` and runs
   `scripts/smoke.sh`. `cloudbuild-promote.yaml` deploys the image of staging
   to `tandu-site`; it runs by hand only, with Asher's OK.
+- `.github/workflows/prod.yml` is Eliana's way to prod: `npm run
+  site:promote` and `npm run site:rollback` (`tools/prod.mjs`) start it.
+  It deploys the image of staging (or, for a rollback, the deploy before
+  the current one) as `gh-site-promoter@tandu-shared`, which can deploy only
+  `tandu-site` and read `tandu-site-staging`. It stops when staging has
+  commits of another GitHub account that prod does not have. Each prod
+  deploy, by the Action or by the Cloud Build promotion, tags its commit
+  `prod/<UTC time>`.
+- `npm run site:publish` (`tools/publish.mjs`) is Eliana's push: it rebases
+  `main` on GitHub's `main`, runs the gate, and pushes.
 - `npm run gate` builds the site, checks the HTML and the links between pages,
   tests the nginx routes in the image (each row of "The server"), and
   compares screenshots of each page at 390, 768 and 1280 px with the
-  approved screenshots in `tests/screens/`. A change to the design updates
+  approved screenshots in `tests/screens/`. The browser tests run in the
+  Playwright container (`tests/browser.mjs`), so the gate needs Docker, and
+  the screenshots are the same on a Mac and on Windows. The version of the
+  image is the version of `@playwright/test`. A change to the design updates
   those screenshots in the same branch. `tests/layout.spec.mjs` checks
   layout rules at widths between those three, such as the home hero chat:
   the phone stops growing at 360 px, so its box stops at the 390 px height.

@@ -1,0 +1,6 @@
+# One line ending for everyone. Git for Windows checks out text with CRLF by
+# default, and the image (nginx config, shell scripts) needs LF.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.woff2 binary
