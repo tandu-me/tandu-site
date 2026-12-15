@@ -89,7 +89,9 @@ jobs:
 
       # A promotion sends every commit between prod and staging. A commit of
       # another person may not have its staging check yet: stop, unless the
-      # person who started the run said to include them.
+      # person who started the run said to include them. A commit that
+      # changes only *.md or .github/ does not change the site (the staging
+      # trigger skips it too), so it does not stop the promotion.
       - if: ${{ !inputs.include_others && !inputs.rollback }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -97,8 +99,16 @@ jobs:
           SHA: ${{ steps.target.outputs.sha }}
         run: |
           set -euo pipefail
-          others=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PROD_SHA...$SHA" --paginate \
-            --jq ".commits[] | select((.author.login // \"\") != \"$GITHUB_ACTOR\") | \"\(.sha[0:9]) \(.author.login // .commit.author.name): \(.commit.message | split(\"\n\")[0])\"")
+          all=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PROD_SHA...$SHA" --paginate \
+            --jq ".commits[] | select((.author.login // \"\") != \"$GITHUB_ACTOR\") | \"\(.sha) \(.author.login // .commit.author.name): \(.commit.message | split(\"\n\")[0])\"")
+          others=""
+          while read -r c rest; do
+            [ -n "$c" ] || continue
+            files=$(git diff-tree --no-commit-id --name-only -r "$c")
+            if grep -qvE '(\.md$|^\.github/)' <<< "$files"; then
+              others+="${c:0:9} $rest"$'\n'
+            fi
+          done <<< "$all"
           if [ -n "$others" ]; then
             echo "::error::Staging has commits of other people that prod does not have. Nothing was deployed."
             echo "$others"

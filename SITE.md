@@ -186,7 +186,9 @@ the site with her own Claude, on `main`, and promotes it to prod herself
   `tandu-site`, read `tandu-site-staging` and read the images in
   `tandu-shared/tandu`. Only runs on `main` of this repo can use it (WIF,
   the immutable OIDC subject of the repo). It stops when staging has
-  commits of another GitHub account that prod does not have. Each prod
+  commits of another GitHub account that prod does not have, except
+  commits that change only `*.md` or `.github/` (the staging trigger skips
+  them, so they do not change the site). Each prod
   deploy, by the Action or by the Cloud Build promotion, tags its commit
   `prod/<UTC time>`.
 - `npm run site:publish` (`tools/publish.mjs`) is Eliana's push: it rebases
