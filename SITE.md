@@ -183,7 +183,9 @@ the site with her own Claude, on `main`, and promotes it to prod herself
   site:promote` and `npm run site:rollback` (`tools/prod.mjs`) start it.
   It deploys the image of staging (or, for a rollback, the deploy before
   the current one) as `gh-site-promoter@tandu-shared`, which can deploy only
-  `tandu-site` and read `tandu-site-staging`. It stops when staging has
+  `tandu-site`, read `tandu-site-staging` and read the images in
+  `tandu-shared/tandu`. Only runs on `main` of this repo can use it (WIF,
+  the immutable OIDC subject of the repo). It stops when staging has
   commits of another GitHub account that prod does not have. Each prod
   deploy, by the Action or by the Cloud Build promotion, tags its commit
   `prod/<UTC time>`.
