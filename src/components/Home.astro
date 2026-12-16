@@ -46,7 +46,7 @@ const title = rest.split(/\[(.+?)\]/);
         <div class={`col c${i}`}>
           <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <Image src={shots[i]} alt={p.alt} widths={[231, 462, 681, 894]} sizes="(min-width: 1024px) 231px, calc(227 * 100vw / 390)" />
+          <Image src={shots[i]} alt={p.alt} widths={[253, 506, 753, 1004]} sizes="(min-width: 1024px) 253px, calc(251 * 100vw / 390)" />
         </div>
       ))}
     </div>
@@ -134,7 +134,8 @@ const title = rest.split(/\[(.+?)\]/);
   .c2 { margin-top: f(34); }
   .col h3 { color: var(--orange); font-size: f(18); line-height: 1.1; }
   .col p { margin-top: f(12); font-size: f(16); line-height: 1.35; }
-  .col img { margin-top: f(32); width: u(227); height: u(478); object-fit: cover; }
+  /* The box has the shape of the screenshot (1132 x 2158), so nothing is cut. */
+  .col img { margin-top: f(32); width: u(251); height: u(478); object-fit: cover; }
   .change .cta { margin-top: f(49); }
 
   /* How it works: five steps, each a number, a title, a paragraph and a
@@ -209,7 +210,7 @@ const title = rest.split(/\[(.+?)\]/);
     .col { position: relative; width: 383px; height: 604px; margin: 0; }
     .col h3 { font-size: 20px; line-height: 22px; }
     .col p { margin-top: 16px; width: 303px; font-size: 16px; line-height: 21.6px; }
-    .col img { position: absolute; top: 121px; width: 231px; height: 483px; margin: 0; }
+    .col img { position: absolute; top: 121px; width: 253px; height: 483px; margin: 0; }
     .change .cta { position: absolute; top: 854px; left: 0; right: 0; margin: 0 auto; }
 
     /* Three steps, then two, in reading order (step 1 at the start). The
