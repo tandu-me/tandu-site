@@ -12,6 +12,12 @@ const stepShots = {
   he: Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/how-it-works/he/step-*.png', { eager: true })).map((m) => m.default),
   en: Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/how-it-works/en/step-*.png', { eager: true })).map((m) => m.default),
 };
+// What people say: real screenshots, shared with permission, names and
+// photos hidden (SEO recommendation 1.4). File order is the carousel order.
+// Each screenshot has its own width, so the text in all of them shows at
+// about one size (the apps draw text at different scales).
+const reviewWidths = [310, 370, 300, 420, 320];
+const reviews = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/home/reviews/*.png', { eager: true })).map((m) => m.default);
 import { installHref, paths, text, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
@@ -53,6 +59,67 @@ const title = rest.split(/\[(.+?)\]/);
     <a class="cta" href={installHref(lang)}>{t.cta}</a>
   </div>
 </section>
+
+<section class="reviews">
+  <div class="wrap rv-in">
+    <h2>{t.reviews.title}</h2>
+    <div class="rv-box">
+      <button class="rv-arrow rv-prev" type="button" aria-label={t.reviews.prev} hidden><svg viewBox="0 0 30 30" aria-hidden="true"><polyline points="18,7 10,15 18,23" /></svg></button>
+      <ul class="rv-track">
+        {reviews.map((img, i) => (
+          <li class="rv-card" style={`--w: ${reviewWidths[i]}`}><Image src={img} alt={t.reviews.alts[i]} widths={[320, 640, 900]} sizes="(min-width: 1024px) 420px, 84vw" /></li>
+        ))}
+      </ul>
+      <div class="rv-dots" hidden></div>
+      <button class="rv-arrow rv-next" type="button" aria-label={t.reviews.next} hidden><svg viewBox="0 0 30 30" aria-hidden="true"><polyline points="12,7 20,15 12,23" /></svg></button>
+    </div>
+    <p class="rv-note">{t.reviews.note}</p>
+  </div>
+</section>
+<script is:inline>
+/* The arrows of the reviews carousel move it by one card, and the dots
+   show which card is in view and jump to one. Without the script, the
+   cards still scroll by swipe or by the scroll bar. */
+document.querySelectorAll('.rv-box').forEach(function (box) {
+  var track = box.querySelector('.rv-track');
+  var cards = [].slice.call(track.querySelectorAll('.rv-card'));
+  var dots = box.querySelector('.rv-dots');
+  // Right to left, a card's start is its right edge.
+  function rtl() { return getComputedStyle(track).direction === 'rtl'; }
+  function offset(card) {
+    var t = track.getBoundingClientRect(), c = card.getBoundingClientRect(), cs = getComputedStyle(track);
+    return rtl() ? c.right - t.right + parseFloat(cs.paddingRight) : c.left - t.left - parseFloat(cs.paddingLeft);
+  }
+  function current() {
+    var best = 0;
+    cards.forEach(function (c, i) { if (Math.abs(offset(c)) < Math.abs(offset(cards[best]))) best = i; });
+    return best;
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    track.scrollBy({ left: offset(cards[i]), behavior: 'smooth' });
+  }
+  cards.forEach(function (c, i) {
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'rv-dot';
+    d.setAttribute('aria-label', (i + 1) + ' / ' + cards.length);
+    d.addEventListener('click', function () { go(i); });
+    dots.appendChild(d);
+  });
+  function mark() {
+    var n = current();
+    [].forEach.call(dots.children, function (d, i) { d.setAttribute('aria-current', i === n ? 'true' : 'false'); });
+  }
+  dots.hidden = false;
+  mark();
+  track.addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
+  box.querySelectorAll('.rv-arrow').forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () { go(current() + (b.classList.contains('rv-prev') ? -1 : 1)); });
+  });
+});
+</script>
 
 <section class="how" id="how-it-works">
   <div class="wrap how-in">
@@ -167,6 +234,38 @@ const title = rest.split(/\[(.+?)\]/);
   .qt-her :global(.qt-face) { flex: none; width: f(38); height: f(38); }
   .qt-her p { padding: f(11) f(16); border-radius: f(18); border-end-start-radius: f(3); background: #6d767e; color: #fff; font-size: f(16); line-height: 1.5; box-shadow: 1px 1px 7px rgba(240,196,138,0.2); }
 
+  /* What people say: a row of screenshots that scrolls sideways, each card
+     snaps into place. Phone: one card and the edge of the next. */
+  /* Between the navy of "the change" and the blue of "how it works",
+     so a shade a little lighter than both. */
+  .reviews { background: #232a44; }
+  .rv-in { display: flex; flex-direction: column; align-items: center; padding: f(52) 0 f(44); }
+  .reviews h2 { padding-inline: u(24); font-size: f(33.28); line-height: 1; text-align: center; }
+  /* Phone and tablet: the arrows and dots sit in a row under the cards. */
+  .rv-box { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: f(14) 14px; align-self: stretch; margin-top: f(32); }
+  .rv-track {
+    flex: 0 0 100%; order: -1;
+    display: flex; align-items: center; gap: 24px; margin: 0; padding: 4px u(24) 16px; list-style: none;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: u(24); scrollbar-width: none;
+  }
+  .rv-track::-webkit-scrollbar { display: none; }
+  .rv-card { flex: none; width: min(calc(var(--w) * 0.95px), 84vw); scroll-snap-align: start; }
+  .rv-card :global(img) { display: block; width: 100%; height: auto; border-radius: 14px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
+  .rv-arrow {
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--orange); cursor: pointer;
+  }
+  .rv-arrow[hidden], .rv-dots[hidden] { display: none; }
+  .rv-arrow svg { width: 24px; height: 24px; fill: none; stroke: var(--navy); stroke-width: 2.5; }
+  .rv-dots { display: flex; gap: 8px; }
+  /* The dots are made by the script, so they need :global to get these styles. */
+  .rv-dots :global(.rv-dot) { flex: none; box-sizing: border-box; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--text); opacity: 0.35; cursor: pointer; }
+  .rv-dots :global(.rv-dot[aria-current='true']) { background: var(--orange); opacity: 1; }
+  /* Right to left, the arrows point the other way. */
+  :global([dir='rtl']) .rv-arrow svg { scale: -1 1; }
+  .rv-note { margin-top: f(16); padding-inline: u(24); font-size: f(14); line-height: 1.35; opacity: 0.7; text-align: center; }
+
   .cream { background: var(--cream); color: var(--ink); }
   .cream h2 { min-height: f(172); padding: f(34) u(24) 0; font-size: f(28); line-height: 1.1; text-align: center; white-space: pre-wrap; }
 
@@ -237,6 +336,19 @@ const title = rest.split(/\[(.+?)\]/);
     .qt-her { max-width: 88%; gap: 10px; }
     .qt-her :global(.qt-face) { width: 44px; height: 44px; }
     .qt-her p { padding: 12px 18px; border-radius: 18px; border-end-start-radius: 3px; font-size: 16px; line-height: 24px; }
+
+    .rv-in { padding: 64px 0 56px; }
+    .reviews h2 { font-size: 48px; }
+    .rv-box { margin: 40px 72px 0; }
+    .rv-track { gap: 24px; padding: 4px 0 16px; scroll-padding-inline: 0; }
+    .rv-card { width: calc(var(--w) * var(--d)); }
+    /* Computer: the arrows sit at the sides of the cards, the dots under them. */
+    .rv-box { display: block; }
+    .rv-arrow { position: absolute; top: calc(50% - 16px); z-index: 1; translate: 0 -50%; width: 48px; height: 48px; }
+    .rv-prev { inset-inline-start: -64px; }
+    .rv-next { inset-inline-end: -64px; }
+    .rv-dots { justify-content: center; margin-top: 4px; }
+    .rv-note { margin-top: 20px; font-size: 15px; }
 
     .cream h2 { min-height: 252px; max-width: 896px; margin: 0 auto; padding: 63px 0 0; font-size: 52.6px; line-height: 57.9px; }
 

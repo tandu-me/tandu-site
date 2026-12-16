@@ -86,6 +86,19 @@
           "a": "Yes. Tandu is made for people looking for a serious relationship. If the matchmaker sees that someone came with other goals, she ends the conversation with them."
         }
       ]
+    },
+    "reviews": {
+      "title": "What people say about Tandu",
+      "prev": "Previous",
+      "next": "Next",
+      "note": "Real screenshots, shared with permission. Names and photos are hidden.",
+      "alts": [
+        "A Messenger message, in Hebrew: \"Overall it feels really pleasant, much calmer and more focused than other dating apps... It feels like the goal really is to help me find someone, not to get me hooked.\"",
+        "WhatsApp messages, in Hebrew: \"I have a friend who refuses dating apps... she agreed to sign up to Tandu, and I think you have a success: on the first date it clicked. They're about to fall in love.\"",
+        "A message, in Hebrew: \"All my single friends downloaded it already... every suggestion is really considered... a rejection feels more personal, it reminds you these are people.\"",
+        "An email reply, in Hebrew: \"Really good! I didn't think I'd enjoy a dating app this much. You made something truly brilliant.\"",
+        "An email reply, in Hebrew: \"I'm crazy about the app. Who knew dating could be fun\""
+      ]
     }
   },
   "chat": {
