@@ -40,7 +40,7 @@ No. Nobody can promise a relationship. What we promise at Tandu is a more person
 
 ## Who can join?
 
-At first, Tandu is for single men and women in Israel who are looking for a relationship and are ready to try a different way.
+At first, [the Tandu dating app](/en) is for single men and women in Israel who are looking for a relationship and are ready to try a different way.
 
 ## Does it cost money?
 
