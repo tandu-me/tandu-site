@@ -13,12 +13,14 @@ const { lang } = Astro.props;
 const t = text[lang].home;
 const shots = [shot1, shot2, shot3];
 // The word in [brackets] in the title shows in the brand orange.
-const title = t.title.split(/\[(.+?)\]/);
+// A brand name before " – " shows on its own line on a phone, with no dash.
+const [brand, rest] = t.title.includes(' – ') ? t.title.split(' – ', 2) : ['', t.title];
+const title = rest.split(/\[(.+?)\]/);
 ---
 <section class="hero">
   <div class="wrap hero-in">
     <div class="intro">
-      <h1>{title.map((part, i) => i % 2 ? <span class="accent">{part}</span> : part)}</h1>
+      <h1>{brand && <><span class="brand">{brand}</span><span class="sep"> – </span></>}{title.map((part, i) => i % 2 ? <span class="accent">{part}</span> : part)}</h1>
       <p class="lead">{t.intro}</p>
     </div>
     <HeroChat lang={lang} class="chat" />
@@ -63,6 +65,11 @@ const title = t.title.split(/\[(.+?)\]/);
   .hero-in { display: flex; flex-direction: column; align-items: center; padding: f(31) u(24) f(69); text-align: center; }
   h1 { font-size: f(49.92); line-height: 1; }
   h1 .accent { color: var(--orange); }
+  @media (max-width: 767px) {
+    h1 .brand { display: block; color: var(--orange); }
+    h1 .brand ~ .accent { color: inherit; }
+    h1 .sep { display: none; }
+  }
   .lead { margin-top: f(24); font-size: f(25.3); line-height: 1.35; }
   /* The phone stops growing at 360 px wide (HeroChat), so the box stops at
      its 390 px height: a taller box puts an empty area above the phone. */
@@ -110,6 +117,12 @@ const title = t.title.split(/\[(.+?)\]/);
     .hero-in :global(.chat) { position: absolute; inset-inline-end: 78px; bottom: 0; width: 493px; height: 577px; margin: 0; }
     .get { top: 418px; align-items: flex-start; }
     .dl { margin-top: 0; font-size: 20px; line-height: 27px; }
+    /* English: the title is too long for one line, so the brand name gets
+       its own line, and the hero is taller to keep the text above the badges. */
+    :global([lang='en']) .hero-in { height: 683px; }
+    :global([lang='en']) h1 .brand { display: block; }
+    :global([lang='en']) h1 .sep { display: none; }
+    :global([lang='en']) .get { top: 516px; }
     .get :global(.hero-badges) {
       margin-top: 15px; padding: 0;
       --apple-w: 188px; --apple-h: 61px; --play-w: 220px; --play-h: 67px; --gap: 16px;
