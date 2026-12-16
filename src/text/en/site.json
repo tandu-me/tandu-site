@@ -34,10 +34,6 @@
       "title": "Tandu | Dating for a serious relationship, with a personal matchmaker",
       "description": "Tandu is a dating app for serious relationships in Israel, with a personal AI matchmaker who gets to know you, suggests matches worth meeting and stays with you all the way."
     },
-    "how": {
-      "title": "How it works | Tandu, a personal matchmaker for a serious relationship",
-      "description": "How does Tandu's personal AI matchmaker work? She gets to know you, learns what matters to you, looks for matches worth meeting and stays with you from the first hello to a serious relationship."
-    },
     "faq": {
       "title": "FAQ | Tandu, dating with a personal matchmaker",
       "description": "Everything you wanted to know about Tandu: how your personal matchmaker gets to know you, how matches are suggested, and what dating looks like on the way to a serious relationship."
@@ -101,16 +97,29 @@
   },
   "how": {
     "title": "How does your personal matchmaker work?",
+    "shotAlt": "A chat with the matchmaker in the app",
     "steps": [
-      "Step 1: She gets to know you",
-      "Step 2: She searches for you",
-      "Step 3: She helps you decide",
-      "Step 4: She's with you after the match, too",
-      "Step 5: She fine-tunes the search"
-    ],
-    "stepNumber": "Step",
-    "ctaTitle": "Want to talk to your personal matchmaker?",
-    "cta": "Yes! Let's start"
+      {
+        "title": "She gets to know you",
+        "text": "Before she starts searching, your matchmaker asks, listens and learns what really matters to you in a relationship, what suits you and what hasn't worked so far."
+      },
+      {
+        "title": "She searches for you",
+        "text": "Instead of scrolling through hundreds of profiles, your matchmaker searches for you. She suggests a match only when there's someone worth meeting, and explains why them."
+      },
+      {
+        "title": "She helps you decide",
+        "text": "Not sure? She explains what she saw in the match and answers your questions. Sometimes she'll also suggest giving a chance to someone who isn't quite your usual type."
+      },
+      {
+        "title": "She's with you after the match, too",
+        "text": "After the date, she's still with you: she asks how it went, helps you work out what feels right, and supports you when you decide to end it nicely and move on."
+      },
+      {
+        "title": "She fine-tunes the search",
+        "text": "From every chat and every date, she learns more about you and fine-tunes the next matches, so each suggestion is closer to what really suits you."
+      }
+    ]
   },
   "faq": {
     "title": "Frequently asked questions"

@@ -6,11 +6,17 @@ import StoreBadges from './StoreBadges.astro';
 import shot1 from '../assets/home/shot-01.png';
 import shot2 from '../assets/home/shot-02.png';
 import shot3 from '../assets/home/shot-03.png';
+const nums = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/how-it-works/num-*.png', { eager: true })).map((m) => m.default);
+const stepShots = {
+  he: Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/how-it-works/he/step-*.png', { eager: true })).map((m) => m.default),
+  en: Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/how-it-works/en/step-*.png', { eager: true })).map((m) => m.default),
+};
 import { installHref, text, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = text[lang].home;
+const how = text[lang].how;
 const shots = [shot1, shot2, shot3];
 // The word in [brackets] in the title shows in the brand orange.
 // A brand name before " – " shows on its own line on a phone, with no dash.
@@ -44,6 +50,22 @@ const title = rest.split(/\[(.+?)\]/);
       ))}
     </div>
     <a class="cta" href={installHref(lang)}>{t.cta}</a>
+  </div>
+</section>
+
+<section class="how" id="how-it-works">
+  <div class="wrap how-in">
+    <h2 class="how-title">{how.title}</h2>
+    <ol class="steps">
+      {how.steps.map((step, i) => (
+        <li class="step">
+          <Image class="num" src={nums[i]} alt="" widths={[69, 138, 204, 268]} sizes="(min-width: 1024px) 69px, calc(68 * 100vw / 390)" />
+          <h2>{step.title}</h2>
+          <p>{step.text}</p>
+          <Image class="shot" src={stepShots[lang][i]} alt={`${how.shotAlt}: ${step.title}`} widths={[199, 398, 588, 772]} sizes="(min-width: 1024px) 199px, calc(196 * 100vw / 390)" />
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 
@@ -94,6 +116,20 @@ const title = rest.split(/\[(.+?)\]/);
   .col img { margin-top: f(32); width: u(227); height: u(478); object-fit: cover; }
   .change .cta { margin-top: f(49); }
 
+  /* How it works: five steps, each a number, a title, a paragraph and a
+     phone. Phone and tablet: one column. */
+  /* The hero's blue, a little lighter than the navy around it, so the
+     section shows as its own. */
+  .how { background: var(--hero); }
+  .how-in { display: flex; flex-direction: column; align-items: center; padding: f(40) u(24) f(56); text-align: center; }
+  .how-title { font-size: f(33.28); line-height: 1; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; }
+  .step { display: flex; flex-direction: column; align-items: center; margin-top: f(40); }
+  .step :global(.num) { width: u(68); height: u(48); object-fit: cover; }
+  .step h2 { margin-top: f(14); color: var(--orange); font-size: f(18); line-height: 1.1; }
+  .step p { margin-top: f(12); max-width: u(320); font-size: f(16); line-height: 1.35; }
+  .step :global(.shot) { margin-top: f(24); width: u(196); height: u(366); object-fit: cover; }
+
   .cream { background: var(--cream); color: var(--ink); }
   .cream h2 { min-height: f(172); padding: f(34) u(24) 0; font-size: f(28); line-height: 1.1; text-align: center; white-space: pre-wrap; }
 
@@ -139,6 +175,18 @@ const title = rest.split(/\[(.+?)\]/);
     .col p { margin-top: 16px; width: 303px; font-size: 16px; line-height: 21.6px; }
     .col img { position: absolute; top: 121px; width: 231px; height: 483px; margin: 0; }
     .change .cta { position: absolute; top: 854px; left: 0; right: 0; margin: 0 auto; }
+
+    /* Three steps, then two, in reading order (step 1 at the start). The
+       steps of a row stretch to one height and each phone sits at the bottom,
+       so the phones of a row line up whatever the length of the text. */
+    .how-in { padding: 40px 0 96px; }
+    .how-title { font-size: 48px; }
+    .steps { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: stretch; column-gap: 64px; row-gap: 72px; margin-top: 64px; }
+    .step { width: 320px; margin: 0; }
+    .step :global(.num) { width: 69px; height: 46px; }
+    .step h2 { margin-top: 16px; font-size: 20px; line-height: 22px; }
+    .step p { margin-top: 12px; margin-bottom: 20px; width: 303px; font-size: 16px; line-height: 21.6px; }
+    .step :global(.shot) { margin-top: auto; width: 199px; height: 370px; }
 
     .cream h2 { min-height: 252px; max-width: 896px; margin: 0 auto; padding: 63px 0 0; font-size: 52.6px; line-height: 57.9px; }
 

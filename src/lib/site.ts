@@ -3,7 +3,9 @@ import he from '../text/he/site.json';
 import en from '../text/en/site.json';
 
 export type Lang = 'he' | 'en';
-export type PageKey = 'home' | 'how' | 'faq' | 'team' | 'manifest';
+export type PageKey = 'home' | 'faq' | 'team' | 'manifest';
+// A menu item: a page, or 'how', the how-it-works section of the home page.
+export type MenuKey = PageKey | 'how';
 
 export const text = { he, en } as const;
 
@@ -14,14 +16,13 @@ export const origin = 'https://www.tandu.me';
 // The path of each page in each language. The manifest is Hebrew only.
 export const paths: Record<PageKey, Record<Lang, string | null>> = {
   home: { he: '/', en: '/en' },
-  how: { he: '/how-it-works', en: '/en/how-it-works' },
   faq: { he: '/FAQ', en: '/en/FAQ' },
   team: { he: '/the-team', en: '/en/the-team' },
   manifest: { he: '/the-manifest', en: null },
 };
 
 // The menu, in reading order. The English menu has no manifest.
-export const menu: Record<Lang, PageKey[]> = {
+export const menu: Record<Lang, MenuKey[]> = {
   he: ['home', 'how', 'faq', 'team'],
   en: ['home', 'how', 'faq', 'team'],
 };
@@ -30,6 +31,11 @@ export const menu: Record<Lang, PageKey[]> = {
 // reviewed. The English pages stay at their paths and keep their switch to
 // Hebrew. Set to true to show the switch on the Hebrew pages.
 export const showEnglish = false;
+
+// How it works is a section of the home page (SEO recommendation 1.2). The
+// old /how-it-works and /en/how-it-works answer 301 to it (nginx).
+export const howHref = (lang: Lang) => `${paths.home[lang]}#how-it-works`;
+export const menuHref = (k: MenuKey, lang: Lang) => (k === 'how' ? howHref(lang) : paths[k][lang]!);
 
 export const other = (lang: Lang): Lang => (lang === 'he' ? 'en' : 'he');
 

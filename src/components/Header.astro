@@ -8,12 +8,12 @@ import logo from '../assets/brand/logo.png';
 import mark from '../assets/brand/icon.png';
 import burger from '../icons/burger.svg?raw';
 import close from '../icons/close.svg?raw';
-import { menu, paths, switchPath, text, other, showEnglish, type Lang, type PageKey } from '../lib/site';
+import { menu, menuHref, paths, switchPath, text, other, showEnglish, type Lang, type PageKey } from '../lib/site';
 
 interface Props { lang: Lang; page: PageKey }
 const { lang, page } = Astro.props;
 const t = text[lang].nav as Record<string, string>;
-const items = menu[lang].map((k) => ({ key: k, href: paths[k][lang]!, label: t[k] }));
+const items = menu[lang].map((k) => ({ key: k, href: menuHref(k, lang), label: t[k] }));
 const sw = lang === 'en' || showEnglish ? { href: switchPath(page, lang), label: t.switch, title: t.switchLabel, lang: other(lang) } : null;
 const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest } : null;
 ---
@@ -42,6 +42,14 @@ const manifest = lang === 'he' ? { href: paths.manifest.he!, label: t.manifest }
     </details>
   </div>
 </header>
+<script is:inline>
+/* The phone menu is a sheet over the page. A link to a part of the same
+   page (How it works, #how-it-works) does not load a new page, so close the
+   sheet, or the part stays hidden behind it. */
+document.querySelectorAll('.hdr .sheet a').forEach(function (a) {
+  a.addEventListener('click', function () { a.closest('details').removeAttribute('open'); });
+});
+</script>
 
 <style>
   .hdr { position: relative; z-index: 10; background: var(--navy); }

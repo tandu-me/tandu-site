@@ -55,16 +55,16 @@ check() {
 
 H=www.tandu.me
 # 1. A path with a file serves the file.
-for p in / /how-it-works /FAQ /the-team /the-manifest /en /en/how-it-works /en/FAQ /en/the-team /robots.txt /sitemap.xml; do
+for p in / /FAQ /the-team /the-manifest /en /en/FAQ /en/the-team /robots.txt /sitemap.xml; do
   check $H "$p" 200
 done
-check $H /how-it-works/ 200
+check $H /FAQ/ 200
 # 2. The lower-case FAQ path.
 check $H /faq 200
 check $H /en/faq 200
 # 3. tandu.me answers 301 to the same path on www.tandu.me.
 check tandu.me / 301 https://www.tandu.me/
-check tandu.me /how-it-works 301 https://www.tandu.me/how-it-works
+check tandu.me /the-team 301 https://www.tandu.me/the-team
 check tandu.me /sitemap.xml 301 https://www.tandu.me/sitemap.xml
 check tandu.me "/kan11?utm_source=tv" 301 "https://www.tandu.me/kan11?utm_source=tv"
 # 4. A campaign name or code goes to the go host, with its query.
@@ -87,11 +87,18 @@ check tandu-site-staging-858568617029.europe-west1.run.app /no/such/page 302 / "
 check $H /app-privacy.he.html 301 https://legal.tandu.me/privacy
 check $H /app-privacy.en.html 301 "https://legal.tandu.me/privacy?lang=en"
 
+# 8. The old how-it-works pages go to the section on the home page.
+check $H /how-it-works 301 "/#how-it-works"
+check $H /how-it-works/ 301 "/#how-it-works"
+check $H "/how-it-works?c=ABC234" 301 "/?c=ABC234#how-it-works"
+check $H /en/how-it-works 301 "/en#how-it-works"
+check $H /en/how-it-works/ 301 "/en#how-it-works"
+
 # Cache and gzip.
 asset=$(curl -s -H "Host: $H" "http://localhost:$PORT/" | grep -o '/_astro/[^"]*\.css' | head -1)
 curl -s -o /dev/null -D - -H "Host: $H" "http://localhost:$PORT$asset" | grep -qi 'cache-control: public, max-age=31536000, immutable' \
   && echo "ok   $asset has the 1-year cache" || { echo "FAIL $asset: no 1-year cache"; fails=$((fails+1)); }
-curl -s -o /dev/null -D - -H "Host: $H" "http://localhost:$PORT/how-it-works" | grep -qi 'cache-control: no-cache' \
+curl -s -o /dev/null -D - -H "Host: $H" "http://localhost:$PORT/the-team" | grep -qi 'cache-control: no-cache' \
   && echo "ok   pages are no-cache" || { echo "FAIL pages: no no-cache"; fails=$((fails+1)); }
 curl -s -o /dev/null -D - -H "Host: $H" -H 'Accept-Encoding: gzip' "http://localhost:$PORT/" | grep -qi 'content-encoding: gzip' \
   && echo "ok   pages are gzipped" || { echo "FAIL pages: no gzip"; fails=$((fails+1)); }

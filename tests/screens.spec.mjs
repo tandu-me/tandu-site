@@ -5,7 +5,6 @@ import { test, expect } from '@playwright/test';
 
 const pages = {
   home: { he: '/', en: '/en' },
-  'how-it-works': { he: '/how-it-works', en: '/en/how-it-works' },
   faq: { he: '/FAQ', en: '/en/FAQ' },
   'the-team': { he: '/the-team', en: '/en/the-team' },
   'the-manifest': { he: '/the-manifest' },

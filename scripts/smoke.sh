@@ -8,7 +8,7 @@ set -euo pipefail
 BASE="${1:?usage: smoke.sh <base_url>}"
 fail() { echo "FAIL: $*"; exit 1; }
 
-for p in / /how-it-works /FAQ /faq /the-team /the-manifest /en /en/how-it-works /en/FAQ /en/the-team /robots.txt /sitemap.xml; do
+for p in / /FAQ /faq /the-team /the-manifest /en /en/FAQ /en/the-team /robots.txt /sitemap.xml; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$p")
   [ "$code" = 200 ] || fail "$BASE$p answered $code"
 done

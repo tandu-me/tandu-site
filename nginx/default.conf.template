@@ -74,8 +74,19 @@ server {
     return 301 https://legal.tandu.me/privacy?lang=en;
   }
 
-  # 1. A path with a file serves the file: /how-it-works serves
-  # how-it-works/index.html. HTML pages are no-cache, so a deploy shows at
+  # 8. How it works is a section of the home page now (SEO recommendation
+  # 1.2): the old page addresses answer 301 to it, with their query, so old
+  # links, campaign codes and Google's rank go to the home page.
+  location ~ ^/how-it-works/?$ {
+    add_header X-Robots-Tag $robots_tag always;
+    return 301 "/$is_args$args#how-it-works";
+  }
+  location ~ ^/en/how-it-works/?$ {
+    add_header X-Robots-Tag $robots_tag always;
+    return 301 "/en$is_args$args#how-it-works";
+  }
+
+  # 1. A path with a file serves the file: /FAQ serves FAQ/index.html. HTML pages are no-cache, so a deploy shows at
   # the next visit (a cheap 304 when nothing changed).
   location / {
     add_header Cache-Control "no-cache";

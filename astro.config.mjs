@@ -1,5 +1,5 @@
 // The marketing site (SITE.md). Static output: one HTML file per page, in a
-// folder of its own, so nginx serves /how-it-works from how-it-works/index.html.
+// folder of its own, so nginx serves /FAQ from FAQ/index.html.
 import { defineConfig } from 'astro/config';
 
 // Layout units (src/styles/global.css): u(N) is N px of the 390 px phone

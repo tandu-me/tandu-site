@@ -15,8 +15,7 @@ The site has the same pages, design and text as the Wix site it replaces.
 
 | Page | Hebrew | English | What it has |
 |---|---|---|---|
-| Home | `/` | `/en` | The hero animation, the store badges, three phones with the app, a call to install, a closing call to install |
-| How it works | `/how-it-works` | `/en/how-it-works` | Five numbered steps, each a phone screenshot of the app in that language |
+| Home | `/` | `/en` | The hero animation, the store badges, three phones with the app, a call to install, how it works (five numbered steps, each a title, a paragraph and a phone screenshot of the app in that language), a closing call to install |
 | FAQ | `/FAQ` | `/en/FAQ` | Twelve questions that open one at a time |
 | The team | `/the-team` | `/en/the-team` | Asher and Eliana, their mail and WhatsApp, the matchmakers animation |
 | The manifest | `/the-manifest` | — | Eliana's article, in Hebrew only |
@@ -118,8 +117,7 @@ The image is the built files in nginx, on Cloud Run, as the console is
 the nginx image fills in `PORT` (8080) and `GO_HOST` when the container
 starts. nginx does the routing:
 
-1. A path with a file serves the file. `/how-it-works` serves
-   `how-it-works/index.html`.
+1. A path with a file serves the file. `/FAQ` serves `FAQ/index.html`.
 2. `/faq` and `/en/faq` serve the FAQ (Wix used `/FAQ`; both work).
 3. `tandu.me` answers 301 to the same path on `www.tandu.me`. The main
    address is `www`, as on Wix: Google has the rank of the site there
@@ -139,6 +137,12 @@ starts. nginx does the routing:
    privacy policy on `legal.tandu.me`. The matching-consent texts that
    users accepted link to these old URLs
    (`tandu-backend/legal/consent_matching`).
+8. `/how-it-works` and `/en/how-it-works` (the Wix page, until December
+   2026) answer 301 to the how-it-works section of the home page of their
+   language (`/#how-it-works`, `/en#how-it-works`), with their query. The
+   SEO recommendation of December 2026 (1.2) moved the five steps into the
+   home page, so that the home page has the text and the rank. The menu
+   item "How it works" goes to the same section.
 
 The site sends a visitor to the go host and does not proxy: the go host
 sees the visitor's own address and user agent, which the sign-up match and
