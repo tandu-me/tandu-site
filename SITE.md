@@ -52,7 +52,13 @@ The site is where a campaign link lands (`tandu-backend/CAMPAIGNS.md`).
 - `go.tandu.me/<code>` lands on the homepage with the code too.
 - When the page has a code, each install button goes to
   `go.tandu.me/<code>/install`, which counts the install step and opens the
-  right store. With no code, the buttons go to the stores directly.
+  right store.
+- With no code, a phone on `www.tandu.me` goes through the site's own code
+  (`siteCode` in `src/lib/site.ts`, the prod campaign `website`). So prod
+  counts each install click from the site, and Android sign-ups from the
+  site tie to that campaign. A computer, and every visitor on staging (it
+  has no `website` campaign), get the store links directly. The site's own
+  code does not go on internal links.
 - A path that is not a page, a name or a code goes to the homepage of its
   language.
 
@@ -93,7 +99,9 @@ backend owns codes. The site therefore has no server code of its own.
   to 1023 px) have their own sizes.
 - **The install-button script** is the one script on the site, inline in
   the page. When the URL has `?c=<code>` and the code has the form of a
-  code, it points each install button to `<go host>/<code>/install`. The
+  code, it points each install button to `<go host>/<code>/install`. With
+  no code, on a phone on a prod host, it uses the site's own code ("Campaign
+  links on the site"). `tests/install.spec.mjs` checks each case. The
   script takes the go host from the page's host: `go-staging.tandu.me` on
   the `run.app` URL of `tandu-site-staging`, else `go.tandu.me`.
 - **Search.** Each page has its title, description, the share image

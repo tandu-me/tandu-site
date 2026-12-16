@@ -5,7 +5,7 @@ import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { origin, paths, stores, social, text, type Lang, type PageKey } from '../lib/site';
+import { origin, paths, prodHosts, siteCode, stores, social, text, type Lang, type PageKey } from '../lib/site';
 import icon from '../assets/brand/icon.png';
 import ogImage from '../assets/brand/og-image.png';
 
@@ -87,18 +87,24 @@ const jsonLd = page === 'home' && JSON.stringify({
 <slot />
 </main>
 <Footer lang={lang} />
-<script is:inline>
+<script is:inline define:vars={{ siteCode, prodHosts }}>
 /* Install buttons: with a campaign code in ?c=, each store button goes to
    the go host, which counts the install step and opens the right store.
-   Internal links keep the code across pages and languages. */
+   With no code, a phone on the prod site goes through the site's own code,
+   so prod counts installs from the site; a computer keeps the store links.
+   Internal links keep a ?c= code across pages and languages. */
 (function () {
-  var c = new URLSearchParams(location.search).get('c');
-  if (!c || !(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(c) || /^[A-Za-z0-9]{7}$/.test(c))) return;
+  var q = new URLSearchParams(location.search).get('c');
+  var c = q && (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(q) || /^[A-Za-z0-9]{7}$/.test(q)) ? q : null;
+  var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var store = c || (phone && prodHosts.indexOf(location.hostname) !== -1 ? siteCode : null);
+  if (!store) return;
   var go = location.hostname.indexOf('tandu-site-staging-') === 0 ? 'go-staging.tandu.me' : 'go.tandu.me';
   var links = document.querySelectorAll('a[href]');
   for (var i = 0; i < links.length; i++) {
     var a = links[i];
-    if (a.hasAttribute('data-store')) { a.href = 'https://' + go + '/' + c + '/install'; continue; }
+    if (a.hasAttribute('data-store')) { a.href = 'https://' + go + '/' + store + '/install'; continue; }
+    if (!c) continue;
     var h = a.getAttribute('href');
     if (h.charAt(0) !== '/' || h.charAt(1) === '/') continue;
     var u = new URL(h, location.origin);

@@ -51,6 +51,13 @@ export const stores = {
   apple: 'https://apps.apple.com/il/app/id6798930937',
 };
 
+// The site's own campaign code in prod (the campaign `website` of the
+// backend). With no code in the URL, a phone visitor's store buttons go
+// through it, so prod counts each install from the site (SITE.md, "Campaign
+// links on the site"). Staging has no such campaign.
+export const siteCode = 'BWKigxD';
+export const prodHosts = ['www.tandu.me', 'tandu.me'];
+
 export const social = {
   instagram: 'https://www.instagram.com/tandu_dating/',
   tiktok: 'https://www.tiktok.com/@tandu_dating',
