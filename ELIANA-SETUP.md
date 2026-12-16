@@ -5,6 +5,11 @@ not technical. This file prepares her Windows PC so that she can change the
 Tandu site (`www.tandu.me`) with you, see it on her PC, and publish it.
 After the setup, `ELIANA.md` is how you work with her every day.
 
+You must be able to run commands on her PC: Claude Code, in the "Code" tab
+of the Claude app. When you are a chat that cannot run commands, stop.
+Tell her in Hebrew to open the "Code" tab of the Claude app, to choose her
+home folder, and to paste the same line there.
+
 ## How you speak with Eliana
 
 - Speak plain Hebrew with her. Use no technical words: say "the site on
@@ -122,11 +127,29 @@ Run `npm run dev` in the background and tell Eliana to open
 site on her PC: it changes as you edit, before anybody else sees it. Stop
 the server when she is done.
 
-### 8. Done
+### 8. Every Claude session knows the site
 
-Tell Eliana in Hebrew that the setup is done, and what she can ask you now:
+Check: `~/.claude/CLAUDE.md` has the line `## The Tandu site`.
+
+Add these lines at the end of `~/.claude/CLAUDE.md` (make the file when it
+is missing; keep all that is in it). Claude Code reads this file in every
+session, in every folder, so Eliana never pastes the setup line again:
+
+```
+## The Tandu site
+
+For each request about the Tandu site (www.tandu.me), work in
+~/tandu-site and follow ~/tandu-site/ELIANA.md.
+```
+
+### 9. Done
+
+Tell Eliana in Hebrew that the setup is done, and what she can ask you now,
+in any new Claude Code session:
 
 - to change a text, an image or a part of a page, and see it on her PC;
+- to add a new page, for example for a campaign;
+- to change what Google shows for a page (its title and description);
 - to publish it to the test version of the site;
 - to publish it to the real site, `www.tandu.me`;
 - to bring the real site back to how it was before.

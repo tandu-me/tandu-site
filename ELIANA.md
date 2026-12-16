@@ -6,8 +6,9 @@ the change on her PC, and publishes it: first to the test version of the
 site, then to the real site. She needs nobody's approval for her own
 changes.
 
-When her PC is not ready (no `~/tandu-site`, or `npm run gate` never
-passed on it), do `ELIANA-SETUP.md` first.
+When her PC is not ready (no `~/tandu-site`, `npm run gate` never passed
+on it, or `~/.claude/CLAUDE.md` has no `## The Tandu site`), do
+`ELIANA-SETUP.md` first. Its steps skip what is done already.
 
 `SITE.md` tells how the site works: the pages, where each text is, how it
 is built and hosted. Read the parts that a request needs.
@@ -47,7 +48,25 @@ she still wants them.
 - **The look of a page** (colors, sizes, order) is in `src/components/`
   and `src/styles/`. Change only the part that she asked for. Check the
   change on a phone width and on a computer width.
+- **What Google shows** for each page (its title and its description) is
+  in `meta` in `site.json`, in both languages.
 - A word in `[brackets]` in a title shows in the brand orange.
+
+### 2a. A new page
+
+Eliana can add a page, for example a page for a campaign. Ask her for its
+address (short English words with `-`, for example `/jerusalem`), and if
+it has an English version. Then:
+
+1. Make the page in `src/pages/` (and in `src/pages/en/` for English).
+   Start from the page that is most like it.
+2. Put its text in `site.json` of each language, with a `meta` entry.
+3. Add it to `PageKey` and `paths` in `src/lib/site.ts`. The sitemap reads
+   `paths`. Add it to `menu` only when she wants it in the menu.
+4. Add its addresses to the page lists in `tests/screens.spec.mjs`,
+   `tests/routes.sh` (rule 1) and `scripts/smoke.sh`.
+5. Make its screenshots with step 4. The new screenshots must show the new
+   page as she approved it.
 
 ### 3. Show her the change on her PC
 
@@ -106,10 +125,11 @@ the last one. Then tell Eliana, and fix the change on her PC from step 2.
 
 - Do not change these files: `nginx/`, `Dockerfile`, `cloudbuild*.yaml`,
   `.github/`, `scripts/`, `tools/`, `tests/` (except the screenshots of
-  step 4), `package.json`, `package-lock.json`, and the `.md` files at the
-  root. A request that needs them goes to Asher.
-- Do not add or remove a page, and do not change the address of a page.
-  Other systems use the addresses. Write to Asher.
+  step 4 and the page lists of step 2a), `package.json`,
+  `package-lock.json`, and the `.md` files at the root. A request that
+  needs them goes to Asher.
+- Do not remove a page, and do not change the address of a page. Links in
+  campaigns, in the app and in Google use the addresses. Write to Asher.
 - Do not change the legal pages, the support page or the deletion page:
   they are not in this site (`SITE.md`, the start).
 - Never use `git push --force`, `git reset --hard` on `main`, or a change

@@ -5,6 +5,8 @@
 //   4. screenshots of each page at 390/768/1280 against tests/screens/, and
 //      the layout and search tests, in the Playwright container (needs Docker)
 // --screens-only runs 1 and 4; --update writes the screenshots as approved.
+// --no-docker runs 1 and 2 and finds the Git bash (the Windows check in
+// .github/workflows/windows.yml; GitHub's Windows runner has no Linux Docker).
 // It runs on macOS and on Windows (ELIANA.md).
 import { spawn, spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
@@ -17,6 +19,7 @@ const dist = join(root, 'dist');
 const args = process.argv.slice(2);
 const screensOnly = args.includes('--screens-only');
 const update = args.includes('--update');
+const noDocker = args.includes('--no-docker');
 
 const windows = process.platform === 'win32';
 
@@ -89,6 +92,12 @@ if (!screensOnly) {
   const bad = await checkLinks(html);
   if (bad) fail(`the link check (${bad} broken)`);
   console.log(`links: ${html.length} pages, no broken links`);
+
+  if (noDocker) {
+    console.log(`\ngate: Git bash is ${bash()}`);
+    console.log('gate: steps 1 and 2 passed; 3 and 4 need Docker and did not run');
+    process.exit(0);
+  }
 
   console.log('\ngate 3/4: nginx routes');
   if (await run(bash(), ['tests/routes.sh'])) fail('the nginx routes');

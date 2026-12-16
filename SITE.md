@@ -187,8 +187,12 @@ the site with her own Claude, on `main`, and promotes it to prod herself
   `tandu-shared/tandu`. Only runs on `main` of this repo can use it (WIF,
   the immutable OIDC subject of the repo). It stops when staging has
   commits of another GitHub account that prod does not have, except
-  commits that change only `*.md` or `.github/` (the staging trigger skips
-  them, so they do not change the site). Each prod
+  commits that change only `*.md`, `.github/`, `tests/` or `tools/` (they
+  do not change the site: the staging trigger skips the first two, and
+  `.dockerignore` keeps the last two out of the image). Also,
+  `.github/workflows/windows.yml` checks the Windows part of Eliana's path
+  (`npm run gate -- --no-docker` and the git part of publish) on GitHub's
+  Windows runner, when `tools/`, `tests/` or the packages change. Each prod
   deploy, by the Action or by the Cloud Build promotion, tags its commit
   `prod/<UTC time>`.
 - `npm run site:publish` (`tools/publish.mjs`) is Eliana's push: it rebases

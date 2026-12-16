@@ -90,8 +90,9 @@ jobs:
       # A promotion sends every commit between prod and staging. A commit of
       # another person may not have its staging check yet: stop, unless the
       # person who started the run said to include them. A commit that
-      # changes only *.md or .github/ does not change the site (the staging
-      # trigger skips it too), so it does not stop the promotion.
+      # changes only *.md, .github/, tests/ or tools/ does not change the
+      # site (the staging trigger skips the first two, .dockerignore keeps
+      # the last two out of the image), so it does not stop the promotion.
       - if: ${{ !inputs.include_others && !inputs.rollback }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -105,7 +106,7 @@ jobs:
           while read -r c rest; do
             [ -n "$c" ] || continue
             files=$(git diff-tree --no-commit-id --name-only -r "$c")
-            if grep -qvE '(\.md$|^\.github/)' <<< "$files"; then
+            if grep -qvE '(\.md$|^\.github/|^tests/|^tools/)' <<< "$files"; then
               others+="${c:0:9} $rest"$'\n'
             fi
           done <<< "$all"

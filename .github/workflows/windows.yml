@@ -1,0 +1,48 @@
+# The Windows check: the parts of Eliana's path that run on her Windows PC
+# without Docker (ELIANA-SETUP.md). It runs in Git Bash, as her Claude does:
+# npm ci, the build, the HTML and link checks, the Git bash lookup of the
+# gate, a clean tree after the build (publish needs one), and the git part
+# of publish. GitHub's Windows runner cannot run the Linux containers of
+# gate steps 3 and 4; those run the same on every OS.
+name: windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - 'tests/*.mjs'
+      - 'tests/lib/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'astro.config.*'
+      - '.gitattributes'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - run: npm ci --no-audit --no-fund
+      - run: node tests/gate.mjs --no-docker
+      - name: The tree is clean after the build
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+      - name: Publish with nothing to publish
+        run: |
+          out=$(node tools/publish.mjs 2>&1) || { echo "$out"; exit 1; }
+          echo "$out"
+          [[ "$out" == *"nothing to publish"* ]]
