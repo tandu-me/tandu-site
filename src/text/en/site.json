@@ -68,7 +68,25 @@
     "cta": "Download the app",
     "creamTitle": "Finding love was never simple. Now your matchmaker is with you",
     "closingTitle": "Tandu. How people find love today",
-    "closingText": "Your matchmaker is already waiting for you"
+    "closingText": "Your matchmaker is already waiting for you",
+    "qa": {
+      "title": "Questions about Tandu",
+      "more": "All the questions",
+      "items": [
+        {
+          "q": "Who is the Tandu app for?",
+          "a": "Tandu is for anyone looking for a serious relationship who wants to meet people in a different way: a more personal, more human and more accurate process, tailored to you. Instead of searching alone, you have a matchmaker who gets to know you and knows what suits you."
+        },
+        {
+          "q": "How is Tandu different from other dating apps?",
+          "a": "On regular dating apps, all the work is yours: searching, filtering and deciding alone among hundreds of profiles. On Tandu, you have a personal AI matchmaker who gets to know you, searches for you and suggests only matches worth meeting. She also stays with you after the date and helps you decide what's next."
+        },
+        {
+          "q": "Is everyone on Tandu looking for a relationship?",
+          "a": "Yes. Tandu is made for people looking for a serious relationship. If the matchmaker sees that someone came with other goals, she ends the conversation with them."
+        }
+      ]
+    }
   },
   "chat": {
     "name": "Rona",

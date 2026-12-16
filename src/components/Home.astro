@@ -2,6 +2,7 @@
 // The home page, in either language.
 import { Image } from 'astro:assets';
 import HeroChat from './HeroChat.astro';
+import rona from '../assets/anim/rona.webp';
 import StoreBadges from './StoreBadges.astro';
 import shot1 from '../assets/home/shot-01.png';
 import shot2 from '../assets/home/shot-02.png';
@@ -11,7 +12,7 @@ const stepShots = {
   he: Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/how-it-works/he/step-*.png', { eager: true })).map((m) => m.default),
   en: Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/how-it-works/en/step-*.png', { eager: true })).map((m) => m.default),
 };
-import { installHref, text, type Lang } from '../lib/site';
+import { installHref, paths, text, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -66,6 +67,26 @@ const title = rest.split(/\[(.+?)\]/);
         </li>
       ))}
     </ol>
+  </div>
+</section>
+
+<section class="qa-chat">
+  <div class="wrap qt-in">
+    <div class="qt-side">
+      <h2>{t.qa.title}</h2>
+      <a class="qt-more" href={paths.faq[lang]}>{t.qa.more}</a>
+    </div>
+    <div class="qt-thread">
+      {t.qa.items.map((it) => (
+        <div class="qt-pair">
+          <div class="qt-me"><h3>{it.q}</h3></div>
+          <div class="qt-her">
+            <Image class="qt-face" src={rona} alt="" width={44} height={44} densities={[1, 2]} />
+            <p>{it.a}</p>
+          </div>
+        </div>
+      ))}
+    </div>
   </div>
 </section>
 
@@ -130,6 +151,21 @@ const title = rest.split(/\[(.+?)\]/);
   .step p { margin-top: f(12); max-width: u(320); font-size: f(16); line-height: 1.35; }
   .step :global(.shot) { margin-top: f(24); width: u(196); height: u(366); object-fit: cover; }
 
+  /* Questions about Tandu: a chat with the matchmaker, no clicks.
+     The question is the user's bubble, the answer is Rona's (as HeroChat). */
+  .qa-chat { background: var(--hero); }
+  .qt-in { padding: f(52) u(20) f(52); }
+  .qa-chat h2 { font-size: f(33.28); line-height: 1; }
+  .qt-side { text-align: center; }
+  .qt-more { display: inline-block; margin-top: f(14); color: var(--orange); font-size: f(18); text-decoration: underline; }
+  .qt-thread { display: flex; flex-direction: column; gap: f(28); margin-top: f(32); }
+  .qt-pair { display: flex; flex-direction: column; gap: f(10); }
+  .qt-me { align-self: flex-end; max-width: 82%; padding: f(11) f(16); border-radius: f(18); border-end-end-radius: f(5); background: #2b3350; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+  .qt-me h3 { font: 500 f(17)/1.35 var(--body); color: #fff; }
+  .qt-her { display: flex; align-items: flex-end; gap: f(8); align-self: flex-start; max-width: 92%; }
+  .qt-her :global(.qt-face) { flex: none; width: f(38); height: f(38); }
+  .qt-her p { padding: f(11) f(16); border-radius: f(18); border-end-start-radius: f(3); background: #6d767e; color: #fff; font-size: f(16); line-height: 1.5; box-shadow: 1px 1px 7px rgba(240,196,138,0.2); }
+
   .cream { background: var(--cream); color: var(--ink); }
   .cream h2 { min-height: f(172); padding: f(34) u(24) 0; font-size: f(28); line-height: 1.1; text-align: center; white-space: pre-wrap; }
 
@@ -187,6 +223,19 @@ const title = rest.split(/\[(.+?)\]/);
     .step h2 { margin-top: 16px; font-size: 20px; line-height: 22px; }
     .step p { margin-top: 12px; margin-bottom: 20px; width: 303px; font-size: 16px; line-height: 21.6px; }
     .step :global(.shot) { margin-top: auto; width: 199px; height: 370px; }
+
+    /* Title and link on one side, the chat on the other. */
+    .qt-in { display: grid; grid-template-columns: 340px 1fr; gap: 72px; max-width: 1040px; margin: 0 auto; padding: 88px 0; }
+    .qt-side { align-self: center; text-align: start; }
+    .qt-side h2 { font-size: 56px; line-height: 1.05; }
+    .qt-more { margin-top: 24px; font-size: 18px; }
+    .qt-thread { margin-top: 0; gap: 28px; }
+    .qt-pair { gap: 10px; }
+    .qt-me { max-width: 75%; padding: 12px 18px; border-radius: 18px; border-end-end-radius: 5px; }
+    .qt-me h3 { font-size: 18px; line-height: 26px; }
+    .qt-her { max-width: 88%; gap: 10px; }
+    .qt-her :global(.qt-face) { width: 44px; height: 44px; }
+    .qt-her p { padding: 12px 18px; border-radius: 18px; border-end-start-radius: 3px; font-size: 16px; line-height: 24px; }
 
     .cream h2 { min-height: 252px; max-width: 896px; margin: 0 auto; padding: 63px 0 0; font-size: 52.6px; line-height: 57.9px; }
 
