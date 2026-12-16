@@ -58,9 +58,10 @@ const jsonLd = page === 'home' && JSON.stringify({
 <title>{meta.title}</title>
 <meta name="description" content={meta.description}>
 <link rel="canonical" href={url(self)}>
-{pair.he && pair.en && <link rel="alternate" hreflang="he" href={url(pair.he)}>}
-{pair.he && pair.en && <link rel="alternate" hreflang="en" href={url(pair.en)}>}
-{pair.he && pair.en && <link rel="alternate" hreflang="x-default" href={url(pair.he)}>}
+{/* The English pages stay open to people with a link, but Google does not
+   show them: a search for Tandu, in any language, finds the Hebrew site
+   (Eliana and Asher, December 2026). So there is no hreflang pair either. */}
+{lang === 'en' && <meta name="robots" content="noindex, follow">}
 <link rel="icon" type="image/png" sizes="32x32" href={favicon.src}>
 <link rel="apple-touch-icon" href={touch.src}>
 <meta property="og:title" content={meta.title}>

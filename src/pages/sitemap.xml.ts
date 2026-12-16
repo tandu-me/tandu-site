@@ -1,22 +1,17 @@
-// sitemap.xml: every page in each language, with its hreflang pair.
+// sitemap.xml: every Hebrew page.
 import type { APIRoute } from 'astro';
 import { origin as site, paths } from '../lib/site';
 const url = (p: string) => site + (p === '/' ? '' : p);
 
 export const GET: APIRoute = () => {
   const rows: string[] = [];
+  // Only the Hebrew pages: the English pages are hidden from Google
+  // (noindex in Base.astro).
   for (const pair of Object.values(paths)) {
-    for (const p of [pair.he, pair.en]) {
-      if (!p) continue;
-      const alt = pair.he && pair.en
-        ? [`hreflang="he" href="${url(pair.he)}"`, `hreflang="en" href="${url(pair.en)}"`, `hreflang="x-default" href="${url(pair.he)}"`]
-            .map((a) => `\n    <xhtml:link rel="alternate" ${a}/>`).join('')
-        : '';
-      rows.push(`  <url>\n    <loc>${url(p)}</loc>${alt}\n  </url>`);
-    }
+    if (pair.he) rows.push(`  <url>\n    <loc>${url(pair.he)}</loc>\n  </url>`);
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${rows.join('\n')}
 </urlset>
 `;
