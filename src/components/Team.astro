@@ -24,7 +24,7 @@ const people = await Promise.all([
 ---
 <section class="team">
   <div class="wrap team-in">
-    <h2>{t.title}</h2>
+    <h1>{t.title}</h1>
     <div class="people">
       {people.map((p) => (
         <article class={`person ${p.key}`}>
@@ -50,7 +50,7 @@ const people = await Promise.all([
 <style>
   /* Phone and tablet: one centered column. */
   .team-in { padding: f(65) 0 f(54); text-align: center; }
-  h2 { font-size: f(28); line-height: 1; }
+  h1, h2 { font-size: f(28); line-height: 1; }
   .people { margin-top: f(40); }
   .person { width: u(246); margin-inline: auto; }
   .person.asher { margin-top: f(47); }
@@ -82,7 +82,7 @@ const people = await Promise.all([
      moves its email and icon down. */
   @media (min-width: 1024px) {
     .team-in { min-height: 1166px; padding: 80px 0 128px; }
-    h2 { font-size: 48px; }
+    h1, h2 { font-size: 48px; }
     .people { display: flex; align-items: flex-start; gap: 158px; margin-top: 65px; padding-inline-start: 155px; }
     .person, .person.asher { --img: 26px; width: 374px; min-height: 845px; margin: 0; padding: 0 32px; }
     .person.eliana { --img: 32px; }
