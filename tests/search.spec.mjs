@@ -54,3 +54,25 @@ for (const [path, name] of [['/', 'Tandu Me בע"מ'], ['/en/FAQ', 'Tandu Me LTD
     await expect(page.locator('footer a[href*="facebook.com"]')).toHaveCount(0);
   });
 }
+
+// Google shows a favicon in search results and ads only when it is square
+// and 48 px or a multiple of it. A favicon that breaks this shows a globe.
+test('the favicons are square, and /favicon.ico is an icon', async ({ page }) => {
+  await page.goto('/');
+  const icons = await page.locator('link[rel="icon"][type="image/png"]').evaluateAll((ls) => ls.map((l) => ({ href: l.href, sizes: l.getAttribute('sizes') })));
+  expect(icons.length).toBeGreaterThan(0);
+  for (const { href, sizes } of icons) {
+    const size = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      return { w: img.naturalWidth, h: img.naturalHeight };
+    }, href);
+    expect(size.w).toBe(size.h);
+    expect(size.w % 48).toBe(0);
+    expect(sizes).toBe(`${size.w}x${size.h}`);
+  }
+  const ico = await page.request.get('/favicon.ico', { maxRedirects: 0 });
+  expect(ico.status()).toBe(200);
+  expect([...(await ico.body()).subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+});

@@ -113,7 +113,11 @@ backend owns codes. The site therefore has no server code of its own.
   page has JSON-LD (`src/layouts/Base.astro`): `WebSite` (the site name
   טנדו, also Tandu), `Organization` (the logo, `sameAs` with Instagram,
   TikTok and the two store pages, and the company number, address and email
-  of the footer) and `MobileApplication`.
+  of the footer) and `MobileApplication`. The favicons are the brand kit's
+  square app icon (the mark on its dark tile): PNG at 48, 96 and 192 px,
+  and `public/favicon.ico` at 16, 32 and 48 px. Google shows a favicon in
+  search results and ads only when it is square and 48 px or a multiple of
+  it; else the result shows a globe.
   `tests/search.spec.mjs` checks it.
 - **No analytics script.** Visits show in the request logs of the service.
   Campaign visits count in the backend (`tandu-backend/CAMPAIGNS.md`).

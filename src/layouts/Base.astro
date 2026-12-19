@@ -7,6 +7,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { origin, paths, prodHosts, siteCode, stores, social, text, type Lang, type PageKey } from '../lib/site';
 import icon from '../assets/brand/icon.png';
+import tile from '../assets/brand/icon-tile.png';
 import ogImage from '../assets/brand/og-image.png';
 
 interface Props { lang: Lang; page: PageKey }
@@ -17,8 +18,12 @@ const site = origin;
 const url = (p: string) => site + (p === '/' ? '' : p);
 const self = paths[page][lang]!;
 const pair = paths[page];
-const favicon = await getImage({ src: icon, width: 32, height: 32, fit: 'contain', format: 'png' });
-const touch = await getImage({ src: icon, width: 180, height: 180, fit: 'contain', format: 'png' });
+// The browser and search icons come from the brand kit's square app icon
+// (the mark on its dark tile). Google shows a favicon in search results and
+// ads only when it is square, 48 px or a multiple of it (SITE.md "Search").
+// /favicon.ico is public/favicon.ico: the same tile at 16, 32 and 48 px.
+const favicons = await Promise.all([48, 96, 192].map(async (size) => ({ size, img: await getImage({ src: tile, width: size, height: size, format: 'png' }) })));
+const touch = await getImage({ src: tile, width: 180, height: 180, format: 'png' });
 const og = await getImage({ src: ogImage, format: 'png' });
 // Structured data on the home pages: Google takes the site name, the company
 // and the app from it (SITE.md "Search"). The company details are the same
@@ -62,7 +67,8 @@ const jsonLd = page === 'home' && JSON.stringify({
    show them: a search for Tandu, in any language, finds the Hebrew site
    (Eliana and Asher, December 2026). So there is no hreflang pair either. */}
 {lang === 'en' && <meta name="robots" content="noindex, follow">}
-<link rel="icon" type="image/png" sizes="32x32" href={favicon.src}>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+{favicons.map(({ size, img }) => <link rel="icon" type="image/png" sizes={`${size}x${size}`} href={img.src}>)}
 <link rel="apple-touch-icon" href={touch.src}>
 <meta property="og:title" content={meta.title}>
 <meta property="og:description" content={meta.description}>
