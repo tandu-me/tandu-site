@@ -45,7 +45,8 @@
   },
   "home": {
     "title": "Tandu – Fall in love [here]",
-    "intro": "We got used to endless profiles, dates that were bound to fail, and bad choices. You can leave that behind. On Tandu, a dating app for serious relationships, your personal AI matchmaker gets to know you, searches for you, and stays with you all the way to a relationship.",
+    "intro": "A matchmaking app for serious relationships.\nOn Tandu, your personal AI matchmaker gets to know you, searches for you, and stays with you all the way to a relationship.",
+    "signups": { "before": "Over", "count": 4626, "after": "people have signed up" },
     "download": "Download the app and get started:",
     "changeTitle": "The change you've been waiting for",
     "points": [

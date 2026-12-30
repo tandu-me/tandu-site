@@ -35,6 +35,7 @@ const title = rest.split(/\[(.+?)\]/);
     <div class="intro">
       <h1>{brand && <><span class="brand">{brand}</span><span class="sep"> – </span></>}{title.map((part, i) => i % 2 ? <span class="accent">{part}</span> : part)}</h1>
       <p class="lead">{t.intro}</p>
+      <p class="signups">{t.signups.before} <strong class="count" data-count={t.signups.count}>{t.signups.count.toLocaleString('en-US')}</strong> {t.signups.after}</p>
     </div>
     <HeroChat lang={lang} class="chat" />
     <div class="get">
@@ -43,6 +44,19 @@ const title = rest.split(/\[(.+?)\]/);
     </div>
   </div>
 </section>
+<script is:inline>
+/* The sign-ups number opens two below its value (site.json), goes up by
+   one after a second and by one more two seconds later, and stops there.
+   With reduced motion, or without the script, the value shows at once. */
+document.querySelectorAll('.signups .count').forEach(function (el) {
+  var end = Number(el.dataset.count);
+  if (!end || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function show(n) { el.textContent = n.toLocaleString('en-US'); }
+  show(end - 2);
+  setTimeout(function () { show(end - 1); }, 1000);
+  setTimeout(function () { show(end); }, 3000);
+});
+</script>
 
 <section class="change">
   <div class="wrap change-in">
@@ -180,7 +194,11 @@ document.querySelectorAll('.rv-box').forEach(function (box) {
     h1 .brand ~ .accent { color: inherit; }
     h1 .sep { display: none; }
   }
-  .lead { margin-top: f(24); font-size: f(25.3); line-height: 1.35; }
+  /* The intro text has a line break after its first sentence. */
+  .lead { margin-top: f(24); font-size: f(25.3); line-height: 1.35; white-space: pre-line; }
+  /* How many people signed up: the number is large, in the brand orange. */
+  .signups { margin-top: f(16); font-size: f(20); line-height: 1.2; }
+  .signups .count { color: var(--orange); font-family: var(--display); font-size: 1.6em; font-variant-numeric: tabular-nums; }
   /* The phone stops growing at 360 px wide (HeroChat), so the box stops at
      its 390 px height: a taller box puts an empty area above the phone. */
   .hero-in :global(.chat) { width: u(342); height: min(f(630), 630px); margin-top: f(-35); }
@@ -286,6 +304,7 @@ document.querySelectorAll('.rv-box').forEach(function (box) {
     .get { inset-inline-start: 28px; width: 640px; }
     h1 { font-size: 72px; }
     .lead { margin-top: 15px; font-size: 28.33px; line-height: 38.25px; }
+    .signups { margin-top: 20px; font-size: 24px; line-height: 40px; }
     .hero-in :global(.chat) { position: absolute; inset-inline-end: 78px; bottom: 0; width: 493px; height: 577px; margin: 0; }
     .get { top: 418px; align-items: flex-start; }
     .dl { margin-top: 0; font-size: 20px; line-height: 27px; }
